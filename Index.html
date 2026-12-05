@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Territorio Comunal - Municipio Jose Felix Ribas</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --bg: #f3f6f4;
+    --surface: #ffffff;
+    --surface-2: #eef3ef;
+    --text: #16231a;
+    --muted: #55665a;
+    --primary: #1b5e37;
+    --primary-2: #2e7d4f;
+    --border: #d7e1da;
+    --shadow: 0 2px 10px rgba(22, 35, 26, 0.06);
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  header {
+    background: linear-gradient(135deg, var(--primary) 0%, #0f3b22 100%);
+    color: #fff;
+    padding: 18px 22px;
+    box-shadow: var(--shadow);
+  }
+  .header-inner {
+    max-width: 1380px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+  }
+  .brand h1 { margin: 0; font-size: 1.2rem; font-weight: 700; }
+  .brand p { margin: 3px 0 0; font-size: 0.85rem; opacity: 0.9; }
+  .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .sync-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.25);
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #fbbf24; }
+  .dot.live { background: #4ade80; }
+  .dot.err { background: #f87171; }
+
+  button, .btn {
+    appearance: none;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 8px 13px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-primary { background: #fff; color: var(--primary); }
+  .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.28); }
+  .btn-action { background: var(--primary); color: #fff; }
+  .btn-outline { background: var(--surface); color: var(--text); border-color: var(--border); }
+  .btn-sm { padding: 5px 9px; font-size: 0.76rem; }
+  .btn-wa { background: #16a34a; color: #fff; text-decoration: none; }
+  .btn-tel { background: #0369a1; color: #fff; text-decoration: none; }
+
+  nav.tabs {
+    max-width: 1380px;
+    margin: 14px auto 0;
+    padding: 0 22px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tab-btn {
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 9px;
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  main { max-width: 1380px; margin: 14px auto 36px; padding: 0 22px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+  .kpi .label { font-size: 0.76rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+  .kpi .val { font-size: 1.6rem; font-weight: 800; color: var(--primary); margin-top: 2px; }
+  .kpi .sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .card h3 { margin: 0 0 10px; font-size: 1rem; }
+  .chart-box { position: relative; height: 260px; }
+  #map { height: 400px; width: 100%; border-radius: 10px; border: 1px solid var(--border); z-index: 1; }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; }
+  input[type="text"], input[type="number"], select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.86rem;
+    background: #fff;
+    color: var(--text);
+  }
+  .filters input, .filters select { width: auto; min-width: 165px; }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th {
+    background: var(--surface-2);
+    text-align: left;
+    padding: 10px 12px;
+    font-weight: 700;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  td { padding: 9px 12px; border-bottom: 1px solid #edf2ee; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  .contact-btns { display: flex; flex-wrap: wrap; gap: 5px; }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 18, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 1000;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: var(--radius);
+    width: 100%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 20px;
+  }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .modal-head h3 { margin: 0; font-size: 1.05rem; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 11px; }
+  .field label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    background: #16231a;
+    color: #fff;
+    padding: 10px 15px;
+    border-radius: 9px;
+    font-size: 0.84rem;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 2000;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>Sistema de Territorio Comunal - Municipio Jose Felix Ribas</h1>
+      <p>Comunas, Consejos Comunales, UBCh, Formacion y Produccion Campesina</p>
+    </div>
+    <div class="header-actions">
+      <span class="sync-pill">
+        <span class="dot" id="syncDot"></span>
+        <span id="syncText">Modo local</span>
+      </span>
+      <button class="btn-ghost" id="btnRefresh">Actualizar</button>
+      <button class="btn-primary" id="btnOpenAdd">+ Nuevo registro</button>
+      <button class="btn-ghost" id="btnOpenSync">Google Sheets</button>
+      <label class="btn-ghost" style="margin:0;">
+        Importar Excel
+        <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" hidden>
+      </label>
+      <button class="btn-ghost" id="btnExportExcel">Exportar .xlsx</button>
+      <button class="btn-ghost" id="btnRestoreExcel">Restaurar Excel</button>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="resumen">Resumen y Mapa</button>
+  <button class="tab-btn" data-tab="comunas">Comunas</button>
+  <button class="tab-btn" data-tab="formadores">Formadores Comunales</button>
+  <button class="tab-btn" data-tab="ubch">Estructura UBCh</button>
+  <button class="tab-btn" data-tab="productivo">Productivo y Campesino</button>
+  <button class="tab-btn" data-tab="formacion">Formacion EIR</button>
+  <button class="tab-btn" data-tab="agro">Referencia Agroproductiva</button>
+</nav>
+
+<main>
+  <section class="panel active" id="panel-resumen">
+    <div class="kpis" id="kpiGrid"></div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Comunas y Consejos Comunales por Parroquia</h3>
+        <div class="chart-box"><canvas id="chartParroquia"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Voceros Productivos por Rubro o Area</h3>
+        <div class="chart-box"><canvas id="chartRubros"></canvas></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <h3 style="margin:0;">Mapa Territorial de Comunas</h3>
+        <div class="filters">
+          <select id="mapParroquiaFilter"><option value="">Todas las parroquias</option></select>
+        </div>
+      </div>
+      <div id="map"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-comunas">
+    <div class="card">
+      <div class="toolbar">
+        <div class="filters">
+          <input type="text" id="search-comunas" placeholder="Buscar comuna o jefe...">
+          <select id="filter-comunas-parroquia"><option value="">Todas las parroquias</option></select>
+        </div>
+        <button class="btn-action" data-add-sheet="comunas">+ Agregar Comuna</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th><th>Parroquia</th><th>Nombre Comuna</th><th>Cant. CC</th>
+              <th>Jefe Sala</th><th>Telefono</th><th>Direccion Sala</th><th>Coordenadas</th><th>Contacto</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-comunas"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-formadores">
+    <div class="card">
+      <div class="toolbar">
+        <div class="filters">
+          <input type="text" id="search-formadores" placeholder="Buscar formador o comuna...">
+          <select id="filter-formadores-rol">
+            <option value="">Todos los roles</option>
+            <option value="FORMADORA">FORMADORA</option>
+            <option value="FORMADOR">FORMADOR</option>
+          </select>
+        </div>
+        <button class="btn-action" data-add-sheet="formadores">+ Agregar Formador</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Comuna Asociada</th><th>Tipo Estructura</th><th>Rol</th>
+              <th>Nombre Formador</th><th>Telefono</th><th>Contacto</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-formadores"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-ubch">
+    <div class="card">
+      <div class="toolbar">
+        <div class="filters">
+          <input type="text" id="search-ubch" placeholder="Buscar centro o jefe UBCh...">
+          <select id="filter-ubch-comuna"><option value="">Todas las comunas</option></select>
+        </div>
+        <button class="btn-action" data-add-sheet="ubch">+ Agregar Jefe UBCh</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Comuna Asociada</th><th>Centro / UBCh</th><th>Jefe UBCh</th>
+              <th>Telefono</th><th>Observacion</th><th>Contacto</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-ubch"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-productivo">
+    <div class="card">
+      <div class="toolbar">
+        <div class="filters">
+          <input type="text" id="search-productivo" placeholder="Buscar vocero o rubro...">
+          <select id="filter-productivo-comuna"><option value="">Todos los territorios</option></select>
+          <select id="filter-productivo-tipo"><option value="">Todos los tipos</option></select>
+        </div>
+        <button class="btn-action" data-add-sheet="productivo">+ Agregar Vocero</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Comuna / Territorio</th><th>Tipo Registro</th><th>Rubro o Area</th>
+              <th>Nombre Vocero</th><th>Telefono</th><th>Direccion / Sede</th><th>Contacto</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-productivo"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-formacion">
+    <div class="card">
+      <div class="toolbar">
+        <div class="filters">
+          <input type="text" id="search-formacion" placeholder="Buscar participante o cedula...">
+        </div>
+        <button class="btn-action" data-add-sheet="formacion">+ Agregar Participante</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Nombre y Apellido</th><th>Cedula</th><th>Telefono</th><th>Contacto</th></tr>
+          </thead>
+          <tbody id="tbody-formacion"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-agro">
+    <div class="card">
+      <div class="toolbar">
+        <div class="filters">
+          <input type="text" id="search-agro" placeholder="Buscar estado o rubro...">
+        </div>
+        <button class="btn-action" data-add-sheet="agro">+ Agregar Region</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Estado / Region</th><th>Perfil General</th><th>Rubros Principales</th><th>Actividad Destacada</th></tr>
+          </thead>
+          <tbody id="tbody-agro"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-backdrop" id="addModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Agregar nuevo registro</h3>
+      <button class="btn-outline btn-sm" id="closeAddModal">Cerrar</button>
+    </div>
+    <form id="addForm">
+      <div class="field" style="margin-bottom:12px;">
+        <label for="targetSheet">Pestana</label>
+        <select id="targetSheet">
+          <option value="comunas">Estructura_Comunal</option>
+          <option value="formadores">Formadores_Comunales</option>
+          <option value="ubch">Estructura_UBCh</option>
+          <option value="productivo">Productivo_y_Campesino</option>
+          <option value="formacion">Formacion_EIR</option>
+          <option value="agro">Referencia_Agroproductiva</option>
+        </select>
+      </div>
+      <div class="form-grid" id="dynamicFields"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn-outline" id="cancelAddModal">Cancelar</button>
+        <button type="submit" class="btn-action">Guardar registro</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="syncModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Sincronizacion con Google Sheets</h3>
+      <button class="btn-outline btn-sm" id="closeSyncModal">Cerrar</button>
+    </div>
+    <p style="margin-top:0;font-size:0.85rem;color:var(--muted);">
+      Pega aqui la URL de tu aplicacion web de Google Apps Script terminada en /exec.
+    </p>
+    <div class="field">
+      <label for="scriptUrlInput">URL de Google Apps Script (/exec)</label>
+      <input type="text" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn-outline" id="clearUrlBtn">Limpiar URL</button>
+      <button type="button" class="btn-action" id="saveUrlBtn">Guardar y sincronizar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// Pega aqui tu URL de Google Apps Script (/exec) para dejarla fija en el codigo:
+const DEFAULT_SCRIPT_URL = "";
+
+const STORAGE_DATA_KEY = "stc_ribas_data_v1";
+const STORAGE_URL_KEY  = "stc_ribas_script_url_v1";
+
+const INITIAL_DATA = {"comunas": [{"ID_Comuna": "COM-01", "Parroquia": "Castor Nieves Ríos", "Nombre_Comuna": "INDIO YARAGUI", "Cant_CC": 10.0, "Jefe_Sala_Autogobierno": "LLOIDA BLANCO", "Telefono_Sala": "0424-3184469", "Direccion_Sala": "CD SOCIALISTA", "Latitud": 10.2235, "Longitud": -67.318}, {"ID_Comuna": "COM-02", "Parroquia": "Castor Nieves Ríos", "Nombre_Comuna": "SOCIALISTA LA MERCEDES", "Cant_CC": 19.0, "Jefe_Sala_Autogobierno": "ROLANDO HERRERA", "Telefono_Sala": "0426-5745959", "Direccion_Sala": "CALLE 6 SECTOR 4", "Latitud": 10.2205, "Longitud": -67.3142}, {"ID_Comuna": "COM-03", "Parroquia": "Castor Nieves Ríos", "Nombre_Comuna": " SOCIOPRODUCTIVA AGROINDUSTRIAL PARA LA FORMACION Y DESARROLLO INTEGRAL  CACIQUE GUARACARIMA", "Cant_CC": "", "Jefe_Sala_Autogobierno": "EDUARDO RAMOS", "Telefono_Sala": "0412-1485086", "Direccion_Sala": "", "Latitud": 10.224, "Longitud": -67.325}, {"ID_Comuna": "COM-04", "Parroquia": "Juan Vicente Bolívar y Ponte", "Nombre_Comuna": "CAMINO LOS LIBERTADORES", "Cant_CC": 10.0, "Jefe_Sala_Autogobierno": "MARLENE BLANCO", "Telefono_Sala": "0414-7412250", "Direccion_Sala": "", "Latitud": 10.219, "Longitud": -67.321}, {"ID_Comuna": "COM-05", "Parroquia": "Juan Vicente Bolívar y Ponte", "Nombre_Comuna": "INDIO RANGEL", "Cant_CC": 13.0, "Jefe_Sala_Autogobierno": "DEYSI CABEZA", "Telefono_Sala": "0412-3583093", "Direccion_Sala": "", "Latitud": 10.225, "Longitud": -67.305}, {"ID_Comuna": "COM-06", "Parroquia": "Juan Vicente Bolívar y Ponte", "Nombre_Comuna": "ECOTURISTICA INDIO ACOSTADO", "Cant_CC": "", "Jefe_Sala_Autogobierno": "ELIZABETH GOMEZ", "Telefono_Sala": "0424-3074066", "Direccion_Sala": "", "Latitud": 10.235, "Longitud": -67.3}, {"ID_Comuna": "COM-07", "Parroquia": "Juan Vicente Bolívar y Ponte", "Nombre_Comuna": "4F", "Cant_CC": "", "Jefe_Sala_Autogobierno": "OMAIRA OROPEZA", "Telefono_Sala": "0412-1322459", "Direccion_Sala": "", "Latitud": 10.228, "Longitud": -67.3195}, {"ID_Comuna": "COM-08", "Parroquia": "Juan Vicente Bolívar y Ponte", "Nombre_Comuna": "NUESTRO NORTE ES EL SUR", "Cant_CC": "", "Jefe_Sala_Autogobierno": "LIGIA CARRASQUEL", "Telefono_Sala": "0412-1480045", "Direccion_Sala": "", "Latitud": 10.222, "Longitud": -67.323}, {"ID_Comuna": "COM-09", "Parroquia": "Juan Vicente Bolívar y Ponte", "Nombre_Comuna": "JOSE FELIX RIBAS", "Cant_CC": 19.0, "Jefe_Sala_Autogobierno": "YOHANA HERRERA", "Telefono_Sala": "0412-0402733", "Direccion_Sala": "", "Latitud": 10.2281, "Longitud": -67.3325}, {"ID_Comuna": "COM-10", "Parroquia": "Las Guacamayas", "Nombre_Comuna": "AGROECOLOGICA VALLES DE GUACAMAYA", "Cant_CC": "", "Jefe_Sala_Autogobierno": "ROSIBEL SIFONTE", "Telefono_Sala": "0412-2978183", "Direccion_Sala": "", "Latitud": 10.1583, "Longitud": -67.32}, {"ID_Comuna": "COM-11", "Parroquia": "Pao de Zárate", "Nombre_Comuna": "AGROECOTURISTA PAO DE ZARATE", "Cant_CC": "", "Jefe_Sala_Autogobierno": "ANA MEJIA", "Telefono_Sala": "0412-3807835", "Direccion_Sala": "", "Latitud": 10.1308, "Longitud": -67.2491}, {"ID_Comuna": "COM-12", "Parroquia": "Zuata", "Nombre_Comuna": "SOCIALISTA EL CASTAÑO", "Cant_CC": "", "Jefe_Sala_Autogobierno": "NATALY CONDE", "Telefono_Sala": "0412-8389928", "Direccion_Sala": "", "Latitud": 10.231, "Longitud": -67.309}, {"ID_Comuna": "COM-13", "Parroquia": "Zuata", "Nombre_Comuna": "SOCIALISTA VISION DE CHAVEZ", "Cant_CC": 9.0, "Jefe_Sala_Autogobierno": "MAYERLIN LEDESMA", "Telefono_Sala": "0412-7770598", "Direccion_Sala": "", "Latitud": 10.217, "Longitud": -67.312}, {"ID_Comuna": "COM-14", "Parroquia": "Zuata", "Nombre_Comuna": "ZUATA CORAZON DE CHAVEZ 2018", "Cant_CC": 11.0, "Jefe_Sala_Autogobierno": "HECTO SOTO", "Telefono_Sala": "0412-3675521", "Direccion_Sala": "", "Latitud": 10.1681, "Longitud": -67.3891}, {"ID_Comuna": "COM-15", "Parroquia": "Zuata", "Nombre_Comuna": "ARBOL DE LAS 4 RAICES", "Cant_CC": 7.0, "Jefe_Sala_Autogobierno": "YELITZA MATA", "Telefono_Sala": "0412-1441341", "Direccion_Sala": "", "Latitud": 10.226, "Longitud": -67.316}, {"ID_Comuna": "COM-16", "Parroquia": "Zuata", "Nombre_Comuna": "ZUATA CORAZON DESTRUCTUBLE", "Cant_CC": 9.0, "Jefe_Sala_Autogobierno": "LUIS LEON", "Telefono_Sala": "0424-3748712", "Direccion_Sala": "", "Latitud": 10.165, "Longitud": -67.392}], "formadores": [{"Comuna_Asociada": "INDIO YARAGUI", "Tipo_Estructura": "COMUNAL", "Rol": "FORMADORA", "Nombre_Formador": "RUTH GOLLER", "Telefono_Formador": "0422-8436186"}, {"Comuna_Asociada": "CORAZON INDESTRUTIBLE", "Tipo_Estructura": "COMUNAL", "Rol": "FORMADORA", "Nombre_Formador": "MISLEBIS VILLEGA", "Telefono_Formador": "0424-3591666"}, {"Comuna_Asociada": "LAS MERCEDES", "Tipo_Estructura": "COMUNAL", "Rol": "FORMADORA", "Nombre_Formador": "BEATRIZ FACUNDE", "Telefono_Formador": ""}, {"Comuna_Asociada": "ZUATA CORAZON DE CHAVEZ", "Tipo_Estructura": "COMUNAL", "Rol": "FORMADOR", "Nombre_Formador": "WILLIAM ROCHE", "Telefono_Formador": "0414-5322943"}, {"Comuna_Asociada": "ARBOL 4 RAICES", "Tipo_Estructura": "COMUNAL", "Rol": "FORMADORA", "Nombre_Formador": "YELITZA MATO", "Telefono_Formador": "0412-1441341"}, {"Comuna_Asociada": "VISION DE CHAVEZ", "Tipo_Estructura": "COMUNAL", "Rol": "FORMADORA", "Nombre_Formador": "MARIA CAMPO", "Telefono_Formador": "0424-3641750"}, {"Comuna_Asociada": "INIO RANGEL -CURIA", "Tipo_Estructura": "COMUNAL", "Rol": "FORMADOR", "Nombre_Formador": "JORGE CASTILLO", "Telefono_Formador": "0416-3410284"}, {"Comuna_Asociada": "INDIO RANGEL -LOS BUDARES", "Tipo_Estructura": "COMUNAL", "Rol": "FORMADOR", "Nombre_Formador": "EMMANUEL GONZALEZ", "Telefono_Formador": "0412-2284425"}, {"Comuna_Asociada": "JOSE FELIZ RIBAS", "Tipo_Estructura": "COMUNAL", "Rol": "FORMADOR", "Nombre_Formador": "YOEL GUEVARA", "Telefono_Formador": ""}, {"Comuna_Asociada": "4F", "Tipo_Estructura": "COMUNAL", "Rol": "FORMADORA", "Nombre_Formador": "ARELIS SILVA", "Telefono_Formador": "0412-4105704"}, {"Comuna_Asociada": "4F", "Tipo_Estructura": "COMUNAL", "Rol": "FORMADOR", "Nombre_Formador": "KENY FERRARO", "Telefono_Formador": "0416-0428468"}, {"Comuna_Asociada": "4F", "Tipo_Estructura": "COMUNAL", "Rol": "FORMADORA", "Nombre_Formador": "AURA HENRIQUEZ", "Telefono_Formador": "0412-4326839"}, {"Comuna_Asociada": "CASTAÑO", "Tipo_Estructura": "COMUNAL", "Rol": "FORMADORA", "Nombre_Formador": "YAURY DIAZ", "Telefono_Formador": "0412-3682707"}, {"Comuna_Asociada": "GUACAMAYA", "Tipo_Estructura": "COMUNAL", "Rol": "FORMADORA", "Nombre_Formador": "NEPTALY PALMA", "Telefono_Formador": "0414-4931459"}, {"Comuna_Asociada": "INDIO ACOSTADO", "Tipo_Estructura": "COMUNAL", "Rol": "FORMADOR", "Nombre_Formador": "SAUL VASQUEZ ", "Telefono_Formador": "0412-6372790"}, {"Comuna_Asociada": "NUESTRO NORTE ES EL SUR", "Tipo_Estructura": "COMUNAL", "Rol": "FORMADOR", "Nombre_Formador": "ANGEL VALERA", "Telefono_Formador": "0412-4923903"}], "ubch": [{"Comuna_Asociada": "CIUDAD SOCIALISTA ", "Nombre_UBCh_Centro": "LUISA CACERE", "Jefe_UBCh": "JUAN GIL", "Telefono_UBCh": "0412-6038939", "Observacion": ""}, {"Comuna_Asociada": "CIUDAD SOCIALISTA", "Nombre_UBCh_Centro": "SIMONCITO 3", "Jefe_UBCh": "ISMER ASCANIO", "Telefono_UBCh": "0412-1942941", "Observacion": ""}, {"Comuna_Asociada": "CORAZON INDESTRUCTIBLE", "Nombre_UBCh_Centro": "JOBALITO", "Jefe_UBCh": "JEAN CARLOS", "Telefono_UBCh": "0412-5325933", "Observacion": "Nota en origen: VISION DE CHAVEZ"}, {"Comuna_Asociada": "CORAZON INDESTRUCTIBLE", "Nombre_UBCh_Centro": "12 DE FEBRERO", "Jefe_UBCh": "SOSIMA TOVAR", "Telefono_UBCh": "0412-0703705", "Observacion": ""}, {"Comuna_Asociada": "CORAZON INDESTRUCTIBLE", "Nombre_UBCh_Centro": "NEGRA MATEA NUEVA S", "Jefe_UBCh": "GERARDO DIAZ", "Telefono_UBCh": "0412-2681386", "Observacion": ""}, {"Comuna_Asociada": "ZUATA CORAZON DE CHAVEZ", "Nombre_UBCh_Centro": "U.E.N.NUEVA SEDE", "Jefe_UBCh": "ERICA RUIZ", "Telefono_UBCh": "0412-8963939", "Observacion": "Nota en origen: ZUATACORAN DE CHAVEZ"}, {"Comuna_Asociada": "ZUATA CORAZON DE CHAVEZ", "Nombre_UBCh_Centro": "BELLO MONTE 2", "Jefe_UBCh": "MAIBELIN APONTE", "Telefono_UBCh": "0412-9210286", "Observacion": ""}, {"Comuna_Asociada": "ARBOL LAS 4 RAICES", "Nombre_UBCh_Centro": "SEÑORA DEL ROSARIO", "Jefe_UBCh": "EDDY PEREZ", "Telefono_UBCh": "0412-8345341", "Observacion": ""}, {"Comuna_Asociada": "ARBOL LAS 4 RAICES", "Nombre_UBCh_Centro": "", "Jefe_UBCh": "RODOLFA MUÑOZ", "Telefono_UBCh": "0412-8963957", "Observacion": ""}, {"Comuna_Asociada": "ARBOL LAS 4 RAICES", "Nombre_UBCh_Centro": "UEN COMPLEJO EDUCATIVO Z", "Jefe_UBCh": "VEIXI MATO", "Telefono_UBCh": "0412-1584488", "Observacion": ""}, {"Comuna_Asociada": "VISION DE CHAVEZ", "Nombre_UBCh_Centro": "", "Jefe_UBCh": "YARELIS RODRIGUEZ", "Telefono_UBCh": "0424-3429914", "Observacion": ""}, {"Comuna_Asociada": "VISION DE CHAVEZ", "Nombre_UBCh_Centro": "", "Jefe_UBCh": "EDGAR RAMIREZ", "Telefono_UBCh": "0412-4331587", "Observacion": ""}, {"Comuna_Asociada": "INDIO RANGEL", "Nombre_UBCh_Centro": "LOS BUDARES", "Jefe_UBCh": "ALBOHILON", "Telefono_UBCh": "0416-6554557", "Observacion": ""}, {"Comuna_Asociada": "INDIO RANGEL", "Nombre_UBCh_Centro": "LA CURIA", "Jefe_UBCh": "ALBERTO CASTILLO", "Telefono_UBCh": "", "Observacion": ""}, {"Comuna_Asociada": "INDIO RANGEL", "Nombre_UBCh_Centro": "LA CURIA", "Jefe_UBCh": "MARIA JENIFER GARCIA", "Telefono_UBCh": "0412-1374569", "Observacion": ""}, {"Comuna_Asociada": "INDIO RANGEL", "Nombre_UBCh_Centro": "SAN JOSE", "Jefe_UBCh": "ROSA DOMINGUEZ", "Telefono_UBCh": "0412-8922180", "Observacion": ""}, {"Comuna_Asociada": "INDIO RANGEL", "Nombre_UBCh_Centro": "QUEBRADA", "Jefe_UBCh": "YULEIMA ESPINOZA", "Telefono_UBCh": "0424-3924967", "Observacion": ""}, {"Comuna_Asociada": "JOSE FELIX RIBAS", "Nombre_UBCh_Centro": "", "Jefe_UBCh": "LUIS PARRA", "Telefono_UBCh": "0412-04402733", "Observacion": ""}, {"Comuna_Asociada": "JOSE FELIX RIBAS", "Nombre_UBCh_Centro": "", "Jefe_UBCh": "LOURDES TORRES", "Telefono_UBCh": "0412-4407864", "Observacion": ""}, {"Comuna_Asociada": "JOSE FELIX RIBAS", "Nombre_UBCh_Centro": "", "Jefe_UBCh": "YANET TOVAR", "Telefono_UBCh": "0424-3502874", "Observacion": ""}, {"Comuna_Asociada": "JOSE FELIX RIBAS", "Nombre_UBCh_Centro": "", "Jefe_UBCh": "GERMAN TORREALBA", "Telefono_UBCh": "0416-7438373", "Observacion": ""}, {"Comuna_Asociada": "JOSE FELIX RIBAS", "Nombre_UBCh_Centro": "", "Jefe_UBCh": "NUJA DAGER", "Telefono_UBCh": "0412-7417804", "Observacion": ""}, {"Comuna_Asociada": "4F", "Nombre_UBCh_Centro": "", "Jefe_UBCh": "CHEYDI RIVERO", "Telefono_UBCh": "0412-4969636", "Observacion": ""}, {"Comuna_Asociada": "4F", "Nombre_UBCh_Centro": "", "Jefe_UBCh": "GREGORIO LOPEZ", "Telefono_UBCh": "0414-3443702", "Observacion": ""}, {"Comuna_Asociada": "4F", "Nombre_UBCh_Centro": "", "Jefe_UBCh": "YUMARY SUMISA", "Telefono_UBCh": "0412-4900691", "Observacion": ""}, {"Comuna_Asociada": "4F", "Nombre_UBCh_Centro": "", "Jefe_UBCh": "YOLIMAR MARTINEZ", "Telefono_UBCh": "0412-3865795", "Observacion": ""}, {"Comuna_Asociada": "4F", "Nombre_UBCh_Centro": "", "Jefe_UBCh": "RAUL AGUIRREZ", "Telefono_UBCh": "0412-1063157", "Observacion": ""}, {"Comuna_Asociada": "4F", "Nombre_UBCh_Centro": "", "Jefe_UBCh": "RAFAEL FREITES", "Telefono_UBCh": "0414-4694463", "Observacion": ""}, {"Comuna_Asociada": "CASTAÑO", "Nombre_UBCh_Centro": "SECTOR A", "Jefe_UBCh": "ALEXANDER OCHOA", "Telefono_UBCh": "0426-649363", "Observacion": ""}, {"Comuna_Asociada": "CASTAÑO", "Nombre_UBCh_Centro": "SECTOR B", "Jefe_UBCh": "LENYN CABRERA", "Telefono_UBCh": "0412-8317485", "Observacion": ""}, {"Comuna_Asociada": "CASTAÑO", "Nombre_UBCh_Centro": "SECTOR C", "Jefe_UBCh": "MARICARMEN VEGAS", "Telefono_UBCh": "0416-0453003", "Observacion": ""}, {"Comuna_Asociada": "CACIQUE GUARACARIMA", "Nombre_UBCh_Centro": "CINCATESA", "Jefe_UBCh": "EDEBLANGER VANEGAS", "Telefono_UBCh": "0416-4206200", "Observacion": ""}, {"Comuna_Asociada": "CACIQUE GUARACARIMA", "Nombre_UBCh_Centro": "UEN VICENTE EMILIO SOJO", "Jefe_UBCh": "EDUARDO RAMOS", "Telefono_UBCh": "0412-1485086", "Observacion": ""}, {"Comuna_Asociada": "CACIQUE GUARACARIMA", "Nombre_UBCh_Centro": "EBN ELBA GONZALEZ DE GIL", "Jefe_UBCh": "NARELLE GUTIERREZ", "Telefono_UBCh": "0414-6885260", "Observacion": ""}, {"Comuna_Asociada": "CACIQUE GUARACARIMA", "Nombre_UBCh_Centro": "UEN CACIQUE GUARACARIMA", "Jefe_UBCh": "MILUIDY HINESTROZA", "Telefono_UBCh": "0412-5380204", "Observacion": ""}, {"Comuna_Asociada": "CACIQUE GUARACARIMA", "Nombre_UBCh_Centro": "UEN MIGUEL ANGEL ALVAREZ", "Jefe_UBCh": "KRIZVANY HERNANDEZ", "Telefono_UBCh": "0412-4171585", "Observacion": ""}, {"Comuna_Asociada": "CACIQUE GUARACARIMA", "Nombre_UBCh_Centro": "EBN MARIA LUISA PAREDES", "Jefe_UBCh": "ANGEL LOPEZ", "Telefono_UBCh": "0424-3215043", "Observacion": ""}, {"Comuna_Asociada": "CACIQUE GUARACARIMA", "Nombre_UBCh_Centro": "COLIBRI II", "Jefe_UBCh": "NANCY ALONSO", "Telefono_UBCh": "0412-3435761", "Observacion": ""}, {"Comuna_Asociada": "GUACAMAYA", "Nombre_UBCh_Centro": "RICARDO MONTILLA", "Jefe_UBCh": "JUAN CABALLERO", "Telefono_UBCh": "0412-7400794", "Observacion": ""}, {"Comuna_Asociada": "GUACAMAYA", "Nombre_UBCh_Centro": "ESCUELITA VIEJA", "Jefe_UBCh": "AMALIA LOPEZ", "Telefono_UBCh": "0412-1449574", "Observacion": ""}, {"Comuna_Asociada": "LAS MERCEDES", "Nombre_UBCh_Centro": "", "Jefe_UBCh": "TIBISAY BONILLA", "Telefono_UBCh": "0416-7458865", "Observacion": ""}, {"Comuna_Asociada": "LAS MERCEDES", "Nombre_UBCh_Centro": "", "Jefe_UBCh": "NORIS MONTAÑO", "Telefono_UBCh": "0412-4558931", "Observacion": ""}, {"Comuna_Asociada": "LAS MERCEDES", "Nombre_UBCh_Centro": "", "Jefe_UBCh": "MILDRE VILLEGAS", "Telefono_UBCh": "0416-2317958", "Observacion": ""}, {"Comuna_Asociada": "LAS MERCEDES", "Nombre_UBCh_Centro": "", "Jefe_UBCh": "WENSESLA TERAN", "Telefono_UBCh": "0426-2485840", "Observacion": ""}, {"Comuna_Asociada": "LAS MERCEDES", "Nombre_UBCh_Centro": "", "Jefe_UBCh": "DANI FIGUEREDO", "Telefono_UBCh": "0416-4948963", "Observacion": ""}, {"Comuna_Asociada": "INDIO ACOSTADO", "Nombre_UBCh_Centro": "", "Jefe_UBCh": "ELIZABETH GOMEZ", "Telefono_UBCh": "0424-3074066", "Observacion": "C.I. 14.829.285"}, {"Comuna_Asociada": "NUESTRO NORTE ES EL SUR", "Nombre_UBCh_Centro": "", "Jefe_UBCh": "LUCRECIA PADRINO MARCHENA", "Telefono_UBCh": "0412-5850847", "Observacion": "C.I. 11.181.090"}], "productivo": [{"Comuna_Territorio": "INDIO RANGEL", "Tipo_Registro": "Consejo Campesino / Principal", "Rubro_o_Area": "ECONOMIA", "Nombre_Vocero": "BLADIMIR SALAS", "Telefono": "0424-3347285", "Direccion_Sede": "ESCUELA AGROECOLOGICA I.R"}, {"Comuna_Territorio": "INDIO RANGEL", "Tipo_Registro": "Estructura / Equipo Rural", "Rubro_o_Area": "", "Nombre_Vocero": "JORGE PADRINO", "Telefono": "0414-4642904", "Direccion_Sede": "ESCUELA AGROECOLOGICA I.R"}, {"Comuna_Territorio": "INDIO RANGEL", "Tipo_Registro": "Estructura / Equipo Rural", "Rubro_o_Area": "", "Nombre_Vocero": "ALEXIS TORRES", "Telefono": "0424-3746344", "Direccion_Sede": "ESCUELA AGROECOLOGICA I.R"}, {"Comuna_Territorio": "INDIO RANGEL", "Tipo_Registro": "Estructura / Equipo Rural", "Rubro_o_Area": "CONUCO", "Nombre_Vocero": "ANA ARROYO", "Telefono": "0412-0343833", "Direccion_Sede": "ESCUELA AGROECOLOGICA I.R"}, {"Comuna_Territorio": "INDIO RANGEL", "Tipo_Registro": "Estructura / Equipo Rural", "Rubro_o_Area": "", "Nombre_Vocero": "SALOMON SECO", "Telefono": "0414-1467340", "Direccion_Sede": "ESCUELA AGROECOLOGICA I.R"}, {"Comuna_Territorio": "INDIO RANGEL", "Tipo_Registro": "Estructura / Equipo Rural", "Rubro_o_Area": "FRUTALES", "Nombre_Vocero": "MAGALY RODRIGUEZ", "Telefono": "0412-5508456", "Direccion_Sede": "ESCUELA AGROECOLOGICA I.R"}, {"Comuna_Territorio": "INDIO RANGEL", "Tipo_Registro": "Estructura / Equipo Rural", "Rubro_o_Area": "FORMACION", "Nombre_Vocero": "VICTOR MEJIAS", "Telefono": "0414-5861448", "Direccion_Sede": "ESCUELA AGROECOLOGICA I.R"}, {"Comuna_Territorio": "INDIO RANGEL", "Tipo_Registro": "Estructura / Equipo Rural", "Rubro_o_Area": "ECONOMIA", "Nombre_Vocero": "CARLOS OJEDA", "Telefono": "0416-2346462", "Direccion_Sede": "ESCUELA AGROECOLOGICA I.R"}, {"Comuna_Territorio": "INDIO ACOSTADO", "Tipo_Registro": "Consejo Campesino / Principal", "Rubro_o_Area": "", "Nombre_Vocero": "JERRI RODRIGUEZ", "Telefono": "0414-5729418", "Direccion_Sede": "PARCELAS Sr. Oscar Casas"}, {"Comuna_Territorio": "INDIO ACOSTADO", "Tipo_Registro": "Consejo Campesino / Principal", "Rubro_o_Area": "FORMACION", "Nombre_Vocero": "EFREN MARQUEZ", "Telefono": "0412-1473993", "Direccion_Sede": "PARCELAS Sr. Oscar Casas"}, {"Comuna_Territorio": "INDIO ACOSTADO", "Tipo_Registro": "Consejo Campesino / Principal", "Rubro_o_Area": "ECONOMIA", "Nombre_Vocero": "ANMARY", "Telefono": "0414-1467585", "Direccion_Sede": "PARCELAS Sr. Oscar Casas"}, {"Comuna_Territorio": "INDIO ACOSTADO", "Tipo_Registro": "Consejo Campesino / Principal", "Rubro_o_Area": "CERDO", "Nombre_Vocero": "EDWAR", "Telefono": "0412-8453007", "Direccion_Sede": "PARCELAS Sr. Oscar Casas"}, {"Comuna_Territorio": "INDIO ACOSTADO", "Tipo_Registro": "Consejo Campesino / Principal", "Rubro_o_Area": "ECONOMIA", "Nombre_Vocero": "DORIMAR FLORES", "Telefono": "0412-0188977", "Direccion_Sede": "PARCELAS Sr. Oscar Casas"}, {"Comuna_Territorio": "INDIO ACOSTADO", "Tipo_Registro": "Estructura / Equipo Rural", "Rubro_o_Area": "TERRITORIO", "Nombre_Vocero": "OSCAR CASAS", "Telefono": "0424-2300727", "Direccion_Sede": "PARCELAS Sr. Oscar Casas"}, {"Comuna_Territorio": "INDIO ACOSTADO", "Tipo_Registro": "Estructura / Equipo Rural", "Rubro_o_Area": "CONUCO", "Nombre_Vocero": "RAUL CAMACHO", "Telefono": "0412-7403449", "Direccion_Sede": "PARCELAS Sr. Oscar Casas"}, {"Comuna_Territorio": "INDIO ACOSTADO", "Tipo_Registro": "Estructura / Equipo Rural", "Rubro_o_Area": "TERRITORIO", "Nombre_Vocero": "BENIGNO MARTINEZ", "Telefono": "0412-3665520", "Direccion_Sede": "PARCELAS Sr. Oscar Casas"}, {"Comuna_Territorio": "INDIO ACOSTADO", "Tipo_Registro": "Estructura / Equipo Rural", "Rubro_o_Area": "TERRITORIO", "Nombre_Vocero": "FREDDY PEREZ", "Telefono": "0422-3680951", "Direccion_Sede": "PARCELAS Sr. Oscar Casas"}, {"Comuna_Territorio": "LAS MERCEDES", "Tipo_Registro": "Consejo Campesino / Principal", "Rubro_o_Area": "TERRITORIO", "Nombre_Vocero": "OMAIRA FLORES", "Telefono": "0416-9476326", "Direccion_Sede": "SALA AUTOGOBIERNO (CAPIFER)"}, {"Comuna_Territorio": "LAS MERCEDES", "Tipo_Registro": "Consejo Campesino / Principal", "Rubro_o_Area": "CAMPESINA", "Nombre_Vocero": "INES", "Telefono": "0412-0435297", "Direccion_Sede": "SALA AUTOGOBIERNO (CAPIFER)"}, {"Comuna_Territorio": "LAS MERCEDES", "Tipo_Registro": "Consejo Campesino / Principal", "Rubro_o_Area": "MAIZ", "Nombre_Vocero": "LUIS ARCIA", "Telefono": "0412-4001149", "Direccion_Sede": "SALA AUTOGOBIERNO (CAPIFER)"}, {"Comuna_Territorio": "LAS MERCEDES", "Tipo_Registro": "Estructura / Equipo Rural", "Rubro_o_Area": "FORMACION", "Nombre_Vocero": "MIGUEL LANDAETA", "Telefono": "NO TIENE", "Direccion_Sede": "SALA AUTOGOBIERNO (CAPIFER)"}, {"Comuna_Territorio": "LAS MERCEDES", "Tipo_Registro": "Vocero / Productor", "Rubro_o_Area": "ECONOMIA", "Nombre_Vocero": "RAMON MORALES", "Telefono": "0426-1623359", "Direccion_Sede": "SALA AUTOGOBIERNO (CAPIFER)"}, {"Comuna_Territorio": "LAS MERCEDES", "Tipo_Registro": "Vocero / Productor", "Rubro_o_Area": "CAMPESINO", "Nombre_Vocero": "JAGDEO BEPHAM", "Telefono": "0416-2337874", "Direccion_Sede": "SALA AUTOGOBIERNO (CAPIFER)"}, {"Comuna_Territorio": "INDIO YARAGUI", "Tipo_Registro": "Consejo Campesino / Principal", "Rubro_o_Area": "ECONOMIA", "Nombre_Vocero": "JOSE QUIARO", "Telefono": "0426-4349700", "Direccion_Sede": "SALA AUTOGOBIERNO (CAPIFER)"}, {"Comuna_Territorio": "INDIO YARAGUI", "Tipo_Registro": "Consejo Campesino / Principal", "Rubro_o_Area": "", "Nombre_Vocero": "GREGORI QUIARO", "Telefono": "0426-4349700", "Direccion_Sede": "SALA AUTOGOBIERNO (CAPIFER)"}, {"Comuna_Territorio": "INDIO YARAGUI", "Tipo_Registro": "Consejo Campesino / Principal", "Rubro_o_Area": "", "Nombre_Vocero": "URBANO", "Telefono": "0412-7582195", "Direccion_Sede": "SALA AUTOGOBIERNO (CAPIFER)"}, {"Comuna_Territorio": "INDIO YARAGUI", "Tipo_Registro": "Estructura / Equipo Rural", "Rubro_o_Area": "", "Nombre_Vocero": "CASTILLO", "Telefono": "0412-5556396", "Direccion_Sede": "SALA AUTOGOBIERNO (CAPIFER)"}, {"Comuna_Territorio": "CACIQUE GUARACARIMA", "Tipo_Registro": "Consejo Campesino / Principal", "Rubro_o_Area": "CONUCO", "Nombre_Vocero": "REGULO MARIN", "Telefono": "0414-6996183", "Direccion_Sede": "SALA AUTOGOBIERNO (CAPIFER)"}, {"Comuna_Territorio": "CACIQUE GUARACARIMA", "Tipo_Registro": "Consejo Campesino / Principal", "Rubro_o_Area": "FORMACION", "Nombre_Vocero": "NORKA VERA", "Telefono": "0416-9075874", "Direccion_Sede": "SALA AUTOGOBIERNO (CAPIFER)"}, {"Comuna_Territorio": "CACIQUE GUARACARIMA", "Tipo_Registro": "Consejo Campesino / Principal", "Rubro_o_Area": "CAMPESINO", "Nombre_Vocero": "KENNY BLANCO", "Telefono": "0424-3426885", "Direccion_Sede": "SALA AUTOGOBIERNO (CAPIFER)"}, {"Comuna_Territorio": "CACIQUE GUARACARIMA", "Tipo_Registro": "Estructura / Equipo Rural", "Rubro_o_Area": "MILICIANO", "Nombre_Vocero": "TORRES", "Telefono": "0412-2713027", "Direccion_Sede": "SALA AUTOGOBIERNO (CAPIFER)"}, {"Comuna_Territorio": "GUACAMAYA", "Tipo_Registro": "Consejo Campesino / Principal", "Rubro_o_Area": "CAMPESINO", "Nombre_Vocero": "MIGUEL FIGUERA", "Telefono": "NO TIENE", "Direccion_Sede": "SALA AUTOGOBIERNO"}, {"Comuna_Territorio": "GUACAMAYA", "Tipo_Registro": "Consejo Campesino / Principal", "Rubro_o_Area": "FORMACION", "Nombre_Vocero": "JACKSON", "Telefono": "0412-0352787", "Direccion_Sede": "SALA AUTOGOBIERNO"}, {"Comuna_Territorio": "GUACAMAYA", "Tipo_Registro": "Estructura / Equipo Rural", "Rubro_o_Area": "CAMPESINO", "Nombre_Vocero": "JHONTHAN MIRABAL", "Telefono": "0412-9346891", "Direccion_Sede": "SALA AUTOGOBIERNO"}, {"Comuna_Territorio": "GUACAMAYA", "Tipo_Registro": "Estructura / Equipo Rural", "Rubro_o_Area": "FORMACION", "Nombre_Vocero": "ANICACIO", "Telefono": "0426-7314631", "Direccion_Sede": "SALA AUTOGOBIERNO"}, {"Comuna_Territorio": "ZUATA-CENTRO", "Tipo_Registro": "Consejo Campesino / Principal", "Rubro_o_Area": "ECONOMIA", "Nombre_Vocero": "JESUS MENDOZA", "Telefono": "0412-9310374", "Direccion_Sede": "RANCHO VEGUERO-CENTRO ACOPIO"}, {"Comuna_Territorio": "ZUATA-CENTRO", "Tipo_Registro": "Consejo Campesino / Principal", "Rubro_o_Area": "", "Nombre_Vocero": "LILIBETH", "Telefono": "0412-4965828", "Direccion_Sede": "RANCHO VEGUERO-CENTRO ACOPIO"}, {"Comuna_Territorio": "ZUATA-CENTRO", "Tipo_Registro": "Consejo Campesino / Principal", "Rubro_o_Area": "FORMACION", "Nombre_Vocero": "REINITA", "Telefono": "0412-1991823", "Direccion_Sede": "RANCHO VEGUERO-CENTRO ACOPIO"}, {"Comuna_Territorio": "ZUATA-CENTRO", "Tipo_Registro": "Consejo Campesino / Principal", "Rubro_o_Area": "", "Nombre_Vocero": "ALFREDO", "Telefono": "0412-1381880", "Direccion_Sede": "RANCHO VEGUERO-CENTRO ACOPIO"}, {"Comuna_Territorio": "ZUATA-CENTRO", "Tipo_Registro": "Estructura / Equipo Rural", "Rubro_o_Area": "CAMPESINO", "Nombre_Vocero": "OVIDIO TORO", "Telefono": "0424-3317863", "Direccion_Sede": "RANCHO VEGUERO-CENTRO ACOPIO"}, {"Comuna_Territorio": "ZUATA-CENTRO", "Tipo_Registro": "Estructura / Equipo Rural", "Rubro_o_Area": "CAMPESINO", "Nombre_Vocero": "PEDRO R. CEDEÑO", "Telefono": "0426-0333317", "Direccion_Sede": "RANCHO VEGUERO-CENTRO ACOPIO"}, {"Comuna_Territorio": "ZUATA-CENTRO", "Tipo_Registro": "Estructura / Equipo Rural", "Rubro_o_Area": "LEGUMINOSA", "Nombre_Vocero": "LUIS ABREU", "Telefono": "0412-5972306", "Direccion_Sede": "RANCHO VEGUERO-CENTRO ACOPIO"}, {"Comuna_Territorio": "ZUATA-CENTRO", "Tipo_Registro": "Estructura / Equipo Rural", "Rubro_o_Area": "", "Nombre_Vocero": "MAYERLIN", "Telefono": "0412-9183916", "Direccion_Sede": "RANCHO VEGUERO-CENTRO ACOPIO"}, {"Comuna_Territorio": "ZUATA-CENTRO", "Tipo_Registro": "Estructura / Equipo Rural", "Rubro_o_Area": "CAMPESINO", "Nombre_Vocero": "JOSE ELVIS", "Telefono": "0412-6624725", "Direccion_Sede": "RANCHO VEGUERO-CENTRO ACOPIO"}, {"Comuna_Territorio": "ZUATA-SAN JOSE", "Tipo_Registro": "Estructura / Equipo Rural", "Rubro_o_Area": "FORMACION", "Nombre_Vocero": "AIXA", "Telefono": "0412-8961643", "Direccion_Sede": "RANCHO VEGUERO-CENTRO ACOPIO"}, {"Comuna_Territorio": "ZUATA-SAN JOSE", "Tipo_Registro": "Estructura / Equipo Rural", "Rubro_o_Area": "CAMPESINO", "Nombre_Vocero": "DANNY", "Telefono": "0416-2886270", "Direccion_Sede": "RANCHO VEGUERO-CENTRO ACOPIO"}, {"Comuna_Territorio": "ZUATA-SAN JOSE", "Tipo_Registro": "Estructura / Equipo Rural", "Rubro_o_Area": "CAMPESINO", "Nombre_Vocero": "ALI CARTAYA", "Telefono": "0412-4371187", "Direccion_Sede": "RANCHO VEGUERO-CENTRO ACOPIO"}, {"Comuna_Territorio": "ZUATA-SAN JOSE", "Tipo_Registro": "Estructura / Equipo Rural", "Rubro_o_Area": "CAMPESINO", "Nombre_Vocero": "ONEIDA CAROLINA OROPEZA LOPEZ", "Telefono": "0412-7349630", "Direccion_Sede": "RANCHO VEGUERO-CENTRO ACOPIO"}, {"Comuna_Territorio": "ZUATA-SAN JOSE", "Tipo_Registro": "Estructura / Equipo Rural", "Rubro_o_Area": "CAMPESINO", "Nombre_Vocero": "MARIBEL", "Telefono": "0412-4384214", "Direccion_Sede": "RANCHO VEGUERO-CENTRO ACOPIO"}, {"Comuna_Territorio": "ZUATA-SAN JOSE", "Tipo_Registro": "Estructura / Equipo Rural", "Rubro_o_Area": "CAMPESINO", "Nombre_Vocero": "EDWIN REBOLLEDO", "Telefono": "0412-2272661", "Direccion_Sede": "RANCHO VEGUERO-CENTRO ACOPIO"}], "formacion": [{"Nombre_y_Apellido": "ZULYMAR AGUIRRE", "Cedula": 11999805, "Telefono": "0412-9756730"}, {"Nombre_y_Apellido": "JOSE APONTE", "Cedula": 16011169, "Telefono": "0412-4772852"}, {"Nombre_y_Apellido": "ARTURO CARDELL", "Cedula": 6817816, "Telefono": "0412-1648968"}, {"Nombre_y_Apellido": "JUAN ADRIAN", "Cedula": 11039085, "Telefono": "0412-9890173"}, {"Nombre_y_Apellido": "ROBINSON JOSE SALAS", "Cedula": 26006802, "Telefono": "0412-4680621"}, {"Nombre_y_Apellido": "JUAN PAZ", "Cedula": 30252034, "Telefono": "0424-4491175"}, {"Nombre_y_Apellido": "LUZ MARINA LEDEZMA", "Cedula": 20771118, "Telefono": "0422-6409187"}, {"Nombre_y_Apellido": "YOSIFER VIZCAYA", "Cedula": 24669982, "Telefono": "0412-3227165"}, {"Nombre_y_Apellido": "VICTOR MEJIA", "Cedula": 10363514, "Telefono": "0414-2917686"}, {"Nombre_y_Apellido": "LUBIN TORREALBA", "Cedula": 25203828, "Telefono": "0424-1864010"}, {"Nombre_y_Apellido": "EDUERDO GONZALEZ", "Cedula": 24723716, "Telefono": "0424-4778861"}, {"Nombre_y_Apellido": "JEAN CARLO", "Cedula": 19599977, "Telefono": "0424-3172089"}, {"Nombre_y_Apellido": "CARLOS MEJIAS", "Cedula": 16011136, "Telefono": "0412-3808714"}, {"Nombre_y_Apellido": "DANIELA SANCHEZ", "Cedula": 30644109, "Telefono": "0412-4561553"}, {"Nombre_y_Apellido": "JUXELINE ORTUÑO", "Cedula": 16591042, "Telefono": "0414-4293808"}, {"Nombre_y_Apellido": "MAGALIS RODRIGUEZ", "Cedula": 11801676, "Telefono": "0412-5508456"}, {"Nombre_y_Apellido": "BERNY DIAZ", "Cedula": 16811387, "Telefono": "0412-3602518"}, {"Nombre_y_Apellido": "YANET VARGAS", "Cedula": 11180638, "Telefono": "0412-5320483"}, {"Nombre_y_Apellido": "HAUNE OSIO", "Cedula": 10332782, "Telefono": "0412-4405653"}, {"Nombre_y_Apellido": "GLADYS ESPINAL", "Cedula": 12481276, "Telefono": "0424-3088147"}, {"Nombre_y_Apellido": "BARBARA VARGAS", "Cedula": 30459967, "Telefono": "0422-6427066"}, {"Nombre_y_Apellido": "MARIBEL FALCON", "Cedula": 24388339, "Telefono": "0426-4074672"}, {"Nombre_y_Apellido": "YELITZA PADRINO", "Cedula": 15733698, "Telefono": "0412-5380146"}, {"Nombre_y_Apellido": "YOHANNELY ARIAS", "Cedula": 29943269, "Telefono": "0412-809618"}], "agro": [{"Estado_Region": "Portuguesa y Barinas", "Perfil_General": "Granero del país y alto dinamismo agrícola", "Rubros_Principales": "Maíz blanco y amarillo, arroz, sorgo, ajonjolí, girasol, caña de azúcar, algodón, plátano, yuca, ganadería bovina", "Actividad_Destacada": "Liderazgo en cereales, oleaginosas y volúmenes extensivos"}, {"Estado_Region": "Guárico y Cojedes", "Perfil_General": "Llanos centrales y riego agrícola", "Rubros_Principales": "Arroz, maíz, sorgo, tabaco, tomate, ganadería extensiva de carne y leche, búfalos, queso artesanal, pesca fluvial", "Actividad_Destacada": "Siembra extensiva (sistema de riego del río Guárico) y ganadería de carne/leche"}, {"Estado_Region": "Táchira, Mérida y Trujillo", "Perfil_General": "Agricultura de piso alto y clima templado", "Rubros_Principales": "Café, papa, hortalizas (cebolla, zanahoria, ajo), fresas, frutas de altura, ganadería lechera", "Actividad_Destacada": "Abastecimiento de cultivos andinos, hortalizas de altura y café"}, {"Estado_Region": "Lara y Yaracuy", "Perfil_General": "Valles y zonas semiáridas con producción mixta", "Rubros_Principales": "Caña de azúcar, café, piña, caraotas, maíz, tomate, cebolla, pimentón, papa, ganado caprino y ovino", "Actividad_Destacada": "Mayor volumen nacional en hortalizas seleccionadas y cría caprina/ovina"}, {"Estado_Region": "Aragua y Carabobo", "Perfil_General": "Valles fértiles y eje agroindustrial", "Rubros_Principales": "Caña de azúcar, maíz, hortalizas, frutas cítricas, tabaco, aves (pollo y huevos), porcinos", "Actividad_Destacada": "Producción avícola, porcina y cultivos en valles fértiles"}, {"Estado_Region": "Zulia y Apure", "Perfil_General": "Cuencas ganaderas, lacustres y fluviales", "Rubros_Principales": "Ganadería bovina (doble propósito: carne y leche), plátano, yuca, palma aceitera, búfalos, pesca lacustre y fluvial", "Actividad_Destacada": "Producción pecuaria (Sur del Lago, Perijá, hatos) y cultivos tropicales"}, {"Estado_Region": "Monagas y Sucre", "Perfil_General": "Oriente y costa con vocación cacaotera y pesquera", "Rubros_Principales": "Cacao (cacao fino de aroma), café, yuca, ocumo, palma aceitera, cultivos forestales, pesca", "Actividad_Destacada": "Producción de cacao, cultivos tropicales y actividad pesquera"}, {"Estado_Region": "Miranda", "Perfil_General": "Zona central con enfoque en cacao y cultivos locales", "Rubros_Principales": "Cacao fino de aroma, yuca, ocumo y rubros de base local", "Actividad_Destacada": "Producción histórica y actual de cacao fino de aroma"}]};
+
+const SHEET_MAP = {
+  comunas:    { sheetName: "Estructura_Comunal" },
+  formadores: { sheetName: "Formadores_Comunales" },
+  ubch:       { sheetName: "Estructura_UBCh" },
+  productivo: { sheetName: "Productivo_y_Campesino" },
+  formacion:  { sheetName: "Formacion_EIR" },
+  agro:       { sheetName: "Referencia_Agroproductiva" }
+};
+
+const FORM_FIELDS = {
+  comunas: [
+    { name: "ID_Comuna", label: "ID Comuna", placeholder: "COM-17" },
+    { name: "Parroquia", label: "Parroquia", placeholder: "Juan Vicente Bolivar y Ponte" },
+    { name: "Nombre_Comuna", label: "Nombre Comuna", placeholder: "NOMBRE" },
+    { name: "Cant_CC", label: "Cant. CC", type: "number", placeholder: "10" },
+    { name: "Jefe_Sala_Autogobierno", label: "Jefe Sala", placeholder: "NOMBRE" },
+    { name: "Telefono_Sala", label: "Telefono", placeholder: "0412-0000000" },
+    { name: "Direccion_Sala", label: "Direccion Sala", placeholder: "DIRECCION" },
+    { name: "Latitud", label: "Latitud", type: "number", step: "any", placeholder: "10.2235" },
+    { name: "Longitud", label: "Longitud", type: "number", step: "any", placeholder: "-67.3180" }
+  ],
+  formadores: [
+    { name: "Comuna_Asociada", label: "Comuna Asociada", placeholder: "INDIO RANGEL" },
+    { name: "Tipo_Estructura", label: "Tipo Estructura", placeholder: "COMUNAL" },
+    { name: "Rol", label: "Rol", placeholder: "FORMADORA / FORMADOR" },
+    { name: "Nombre_Formador", label: "Nombre Formador", placeholder: "NOMBRE" },
+    { name: "Telefono_Formador", label: "Telefono", placeholder: "0412-0000000" }
+  ],
+  ubch: [
+    { name: "Comuna_Asociada", label: "Comuna Asociada", placeholder: "INDIO RANGEL" },
+    { name: "Nombre_UBCh_Centro", label: "Centro / UBCh", placeholder: "CENTRO" },
+    { name: "Jefe_UBCh", label: "Jefe UBCh", placeholder: "NOMBRE" },
+    { name: "Telefono_UBCh", label: "Telefono", placeholder: "0412-0000000" },
+    { name: "Observacion", label: "Observacion", placeholder: "Opcional" }
+  ],
+  productivo: [
+    { name: "Comuna_Territorio", label: "Comuna / Territorio", placeholder: "INDIO RANGEL" },
+    { name: "Tipo_Registro", label: "Tipo Registro", placeholder: "Consejo Campesino / Principal" },
+    { name: "Rubro_o_Area", label: "Rubro o Area", placeholder: "ECONOMIA / CONUCO" },
+    { name: "Nombre_Vocero", label: "Nombre Vocero", placeholder: "NOMBRE" },
+    { name: "Telefono", label: "Telefono", placeholder: "0412-0000000" },
+    { name: "Direccion_Sede", label: "Direccion / Sede", placeholder: "SEDE" }
+  ],
+  formacion: [
+    { name: "Nombre_y_Apellido", label: "Nombre y Apellido", placeholder: "NOMBRE" },
+    { name: "Cedula", label: "Cedula", type: "number", placeholder: "12345678" },
+    { name: "Telefono", label: "Telefono", placeholder: "0412-0000000" }
+  ],
+  agro: [
+    { name: "Estado_Region", label: "Estado / Region", placeholder: "Aragua y Carabobo" },
+    { name: "Perfil_General", label: "Perfil General", placeholder: "Perfil" },
+    { name: "Rubros_Principales", label: "Rubros Principales", placeholder: "Rubros" },
+    { name: "Actividad_Destacada", label: "Actividad Destacada", placeholder: "Actividad" }
+  ]
+};
+
+let state = loadState();
+let chartParroquia = null;
+let chartRubros = null;
+let mapInstance = null;
+let markersLayer = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_DATA_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.comunas)) return parsed;
+    }
+  } catch (e) {}
+  return structuredClone(INITIAL_DATA);
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_DATA_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function getScriptUrl() {
+  try {
+    const saved = localStorage.getItem(STORAGE_URL_KEY);
+    if (saved && saved.trim()) return saved.trim();
+  } catch (e) {}
+  return (DEFAULT_SCRIPT_URL || "").trim();
+}
+
+function setScriptUrl(url) {
+  try {
+    if (url && url.trim()) localStorage.setItem(STORAGE_URL_KEY, url.trim());
+    else localStorage.removeItem(STORAGE_URL_KEY);
+  } catch (e) {}
+  updateSyncBadge();
+}
+
+function updateSyncBadge(statusText, mode) {
+  const dot = document.getElementById("syncDot");
+  const txt = document.getElementById("syncText");
+  const url = getScriptUrl();
+  dot.classList.remove("live", "err");
+  if (mode === "live") {
+    dot.classList.add("live");
+    txt.textContent = statusText || "Conectado a Google Sheets";
+  } else if (mode === "err") {
+    dot.classList.add("err");
+    txt.textContent = statusText || "Error de conexion";
+  } else if (url) {
+    dot.classList.add("live");
+    txt.textContent = statusText || "Google Sheets configurado";
+  } else {
+    txt.textContent = statusText || "Modo local";
+  }
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove("show"), 3200);
+}
+
+function cleanPhone(raw) {
+  const digits = String(raw || "").replace(/\D/g, "");
+  if (!digits) return "";
+  if (digits.startsWith("58") && digits.length >= 11) return digits;
+  if (digits.startsWith("0") && digits.length >= 10) return "58" + digits.slice(1);
+  return digits;
+}
+
+function contactButtons(phone) {
+  const raw = String(phone || "").trim();
+  const waDigits = cleanPhone(raw);
+  if (!raw || raw.toUpperCase().includes("NO TIENE") || !waDigits) {
+    return '<span style="color:var(--muted);font-size:0.76rem;">Sin telefono</span>';
+  }
+  return '<div class="contact-btns">' +
+    `<a class="btn btn-sm btn-tel" href="tel:${encodeURIComponent(raw)}">Llamar</a>` +
+    `<a class="btn btn-sm btn-wa" target="_blank" rel="noopener" href="https://wa.me/${waDigits}">WhatsApp</a>` +
+    '</div>';
+}
+
+function esc(v) {
+  return String(v ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function renderAll() {
+  populateFilters();
+  renderKPIs();
+  renderCharts();
+  renderMap();
+  renderComunasTable();
+  renderFormadoresTable();
+  renderUbchTable();
+  renderProductivoTable();
+  renderFormacionTable();
+  renderAgroTable();
+  updateSyncBadge();
+}
+
+function populateFilters() {
+  const parroquias = [...new Set(state.comunas.map(r => String(r.Parroquia || "").trim()).filter(Boolean))].sort();
+  const mapSel = document.getElementById("mapParroquiaFilter");
+  const comSel = document.getElementById("filter-comunas-parroquia");
+  const curMap = mapSel.value;
+  const curCom = comSel.value;
+  const opts = '<option value="">Todas las parroquias</option>' + parroquias.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
+  mapSel.innerHTML = opts;
+  comSel.innerHTML = opts;
+  mapSel.value = curMap;
+  comSel.value = curCom;
+
+  const ubchComunas = [...new Set(state.ubch.map(r => String(r.Comuna_Asociada || "").trim()).filter(Boolean))].sort();
+  const ubchSel = document.getElementById("filter-ubch-comuna");
+  const curUbch = ubchSel.value;
+  ubchSel.innerHTML = '<option value="">Todas las comunas</option>' + ubchComunas.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  ubchSel.value = curUbch;
+
+  const prodTerrs = [...new Set(state.productivo.map(r => String(r.Comuna_Territorio || "").trim()).filter(Boolean))].sort();
+  const prodTipos = [...new Set(state.productivo.map(r => String(r.Tipo_Registro || "").trim()).filter(Boolean))].sort();
+  const pComSel = document.getElementById("filter-productivo-comuna");
+  const pTipSel = document.getElementById("filter-productivo-tipo");
+  const curPCom = pComSel.value;
+  const curPTip = pTipSel.value;
+  pComSel.innerHTML = '<option value="">Todos los territorios</option>' + prodTerrs.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
+  pTipSel.innerHTML = '<option value="">Todos los tipos</option>' + prodTipos.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
+  pComSel.value = curPCom;
+  pTipSel.value = curPTip;
+}
+
+function renderKPIs() {
+  const totalComunas = state.comunas.length;
+  const totalCC = state.comunas.reduce((acc, r) => acc + (parseFloat(r.Cant_CC) || 0), 0);
+  const totalFormadores = state.formadores.length;
+  const totalUbch = state.ubch.length;
+  const totalProd = state.productivo.length;
+  const totalEir = state.formacion.length;
+
+  const items = [
+    { label: "Comunas Registradas", val: totalComunas, sub: "Municipio Jose Felix Ribas" },
+    { label: "Consejos Comunales", val: totalCC, sub: "Reportados en comunas" },
+    { label: "Formadores Comunales", val: totalFormadores, sub: "Estructura comunal" },
+    { label: "Centros / Jefes UBCh", val: totalUbch, sub: "Estructura politica" },
+    { label: "Voceros Productivos", val: totalProd, sub: "Produccion y campesino" },
+    { label: "Formacion EIR", val: totalEir, sub: "Participantes registrados" }
+  ];
+
+  document.getElementById("kpiGrid").innerHTML = items.map(k => `
+    <div class="kpi">
+      <div class="label">${esc(k.label)}</div>
+      <div class="val">${esc(k.val)}</div>
+      <div class="sub">${esc(k.sub)}</div>
+    </div>
+  `).join("");
+}
+
+function renderCharts() {
+  const parMap = {};
+  state.comunas.forEach(r => {
+    const p = String(r.Parroquia || "Sin parroquia").trim();
+    if (!parMap[p]) parMap[p] = { comunas: 0, cc: 0 };
+    parMap[p].comunas += 1;
+    parMap[p].cc += parseFloat(r.Cant_CC) || 0;
+  });
+  const pLabels = Object.keys(parMap);
+
+  if (chartParroquia) chartParroquia.destroy();
+  chartParroquia = new Chart(document.getElementById("chartParroquia"), {
+    type: "bar",
+    data: {
+      labels: pLabels,
+      datasets: [
+        { label: "Comunas", data: pLabels.map(k => parMap[k].comunas), backgroundColor: "#1b5e37", borderRadius: 5 },
+        { label: "Consejos Comunales", data: pLabels.map(k => parMap[k].cc), backgroundColor: "#d97706", borderRadius: 5 }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+  });
+
+  const rubroMap = {};
+  state.productivo.forEach(r => {
+    const rub = String(r.Rubro_o_Area || "SIN ESPECIFICAR").trim() || "SIN ESPECIFICAR";
+    rubroMap[rub] = (rubroMap[rub] || 0) + 1;
+  });
+  const sortedRubros = Object.entries(rubroMap).sort((a, b) => b[1] - a[1]);
+
+  if (chartRubros) chartRubros.destroy();
+  chartRubros = new Chart(document.getElementById("chartRubros"), {
+    type: "bar",
+    data: {
+      labels: sortedRubros.map(x => x[0]),
+      datasets: [{ label: "Voceros", data: sortedRubros.map(x => x[1]), backgroundColor: "#2e7d4f", borderRadius: 5 }]
+    },
+    options: {
+      indexAxis: "y",
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { x: { beginAtZero: true } }
+    }
+  });
+}
+
+function renderMap() {
+  if (!mapInstance) {
+    mapInstance = L.map("map").setView([10.205, -67.325], 12);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap" }).addTo(mapInstance);
+    markersLayer = L.layerGroup().addTo(mapInstance);
+  }
+  markersLayer.clearLayers();
+  const selectedPar = document.getElementById("mapParroquiaFilter").value;
+  const bounds = [];
+
+  state.comunas.forEach(r => {
+    if (selectedPar && String(r.Parroquia || "").trim() !== selectedPar) return;
+    const lat = parseFloat(r.Latitud);
+    const lng = parseFloat(r.Longitud);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+    bounds.push([lat, lng]);
+    const wa = cleanPhone(r.Telefono_Sala);
+    const popupHtml = `<div style="min-width:190px;font-size:12.5px;">` +
+      `<strong>${esc(r.ID_Comuna)} - ${esc(r.Nombre_Comuna)}</strong><br>` +
+      `<span>Parroquia: ${esc(r.Parroquia)}</span><br>` +
+      `<span>Jefe Sala: ${esc(r.Jefe_Sala_Autogobierno)}</span><br>` +
+      `<span>Tel: ${esc(r.Telefono_Sala || "N/D")}</span><br>` +
+      `<div style="margin-top:7px;display:flex;gap:6px;">` +
+      (r.Telefono_Sala ? `<a href="tel:${esc(r.Telefono_Sala)}" style="background:#0369a1;color:#fff;padding:3px 8px;border-radius:5px;text-decoration:none;">Llamar</a>` : "") +
+      (wa ? `<a href="https://wa.me/${wa}" target="_blank" rel="noopener" style="background:#16a34a;color:#fff;padding:3px 8px;border-radius:5px;text-decoration:none;">WhatsApp</a>` : "") +
+      `</div></div>`;
+    L.marker([lat, lng]).bindPopup(popupHtml).addTo(markersLayer);
+  });
+
+  if (bounds.length > 0) mapInstance.fitBounds(bounds, { padding: [30, 30], maxZoom: 14 });
+}
+
+function renderComunasTable() {
+  const q = document.getElementById("search-comunas").value.trim().toLowerCase();
+  const par = document.getElementById("filter-comunas-parroquia").value;
+  const rows = state.comunas.filter(r => {
+    if (par && String(r.Parroquia || "").trim() !== par) return false;
+    if (!q) return true;
+    return [r.ID_Comuna, r.Parroquia, r.Nombre_Comuna, r.Jefe_Sala_Autogobierno, r.Direccion_Sala, r.Telefono_Sala]
+      .some(v => String(v || "").toLowerCase().includes(q));
+  });
+  document.getElementById("tbody-comunas").innerHTML = rows.map(r => `
+    <tr>
+      <td><strong>${esc(r.ID_Comuna)}</strong></td>
+      <td>${esc(r.Parroquia)}</td>
+      <td>${esc(r.Nombre_Comuna)}</td>
+      <td>${r.Cant_CC !== "" && r.Cant_CC !== null && r.Cant_CC !== undefined ? esc(r.Cant_CC) : "-"}</td>
+      <td>${esc(r.Jefe_Sala_Autogobierno)}</td>
+      <td>${esc(r.Telefono_Sala)}</td>
+      <td>${esc(r.Direccion_Sala || "-")}</td>
+      <td style="font-size:0.78rem;color:var(--muted);">${esc(r.Latitud)}, ${esc(r.Longitud)}</td>
+      <td>${contactButtons(r.Telefono_Sala)}</td>
+    </tr>
+  `).join("");
+}
+
+function renderFormadoresTable() {
+  const q = document.getElementById("search-formadores").value.trim().toLowerCase();
+  const rol = document.getElementById("filter-formadores-rol").value;
+  const rows = state.formadores.filter(r => {
+    if (rol && String(r.Rol || "").trim().toUpperCase() !== rol) return false;
+    if (!q) return true;
+    return [r.Comuna_Asociada, r.Tipo_Estructura, r.Rol, r.Nombre_Formador, r.Telefono_Formador]
+      .some(v => String(v || "").toLowerCase().includes(q));
+  });
+  document.getElementById("tbody-formadores").innerHTML = rows.map(r => `
+    <tr>
+      <td>${esc(r.Comuna_Asociada)}</td>
+      <td>${esc(r.Tipo_Estructura)}</td>
+      <td>${esc(r.Rol)}</td>
+      <td><strong>${esc(r.Nombre_Formador)}</strong></td>
+      <td>${esc(r.Telefono_Formador || "-")}</td>
+      <td>${contactButtons(r.Telefono_Formador)}</td>
+    </tr>
+  `).join("");
+}
+
+function renderUbchTable() {
+  const q = document.getElementById("search-ubch").value.trim().toLowerCase();
+  const com = document.getElementById("filter-ubch-comuna").value;
+  const rows = state.ubch.filter(r => {
+    if (com && String(r.Comuna_Asociada || "").trim() !== com) return false;
+    if (!q) return true;
+    return [r.Comuna_Asociada, r.Nombre_UBCh_Centro, r.Jefe_UBCh, r.Telefono_UBCh, r.Observacion]
+      .some(v => String(v || "").toLowerCase().includes(q));
+  });
+  document.getElementById("tbody-ubch").innerHTML = rows.map(r => `
+    <tr>
+      <td>${esc(r.Comuna_Asociada)}</td>
+      <td>${esc(r.Nombre_UBCh_Centro || "-")}</td>
+      <td><strong>${esc(r.Jefe_UBCh)}</strong></td>
+      <td>${esc(r.Telefono_UBCh || "-")}</td>
+      <td>${esc(r.Observacion || "-")}</td>
+      <td>${contactButtons(r.Telefono_UBCh)}</td>
+    </tr>
+  `).join("");
+}
+
+function renderProductivoTable() {
+  const q = document.getElementById("search-productivo").value.trim().toLowerCase();
+  const com = document.getElementById("filter-productivo-comuna").value;
+  const tip = document.getElementById("filter-productivo-tipo").value;
+  const rows = state.productivo.filter(r => {
+    if (com && String(r.Comuna_Territorio || "").trim() !== com) return false;
+    if (tip && String(r.Tipo_Registro || "").trim() !== tip) return false;
+    if (!q) return true;
+    return [r.Comuna_Territorio, r.Tipo_Registro, r.Rubro_o_Area, r.Nombre_Vocero, r.Telefono, r.Direccion_Sede]
+      .some(v => String(v || "").toLowerCase().includes(q));
+  });
+  document.getElementById("tbody-productivo").innerHTML = rows.map(r => `
+    <tr>
+      <td>${esc(r.Comuna_Territorio)}</td>
+      <td>${esc(r.Tipo_Registro)}</td>
+      <td>${esc(r.Rubro_o_Area || "-")}</td>
+      <td><strong>${esc(r.Nombre_Vocero)}</strong></td>
+      <td>${esc(r.Telefono || "-")}</td>
+      <td>${esc(r.Direccion_Sede || "-")}</td>
+      <td>${contactButtons(r.Telefono)}</td>
+    </tr>
+  `).join("");
+}
+
+function renderFormacionTable() {
+  const q = document.getElementById("search-formacion").value.trim().toLowerCase();
+  const rows = state.formacion.filter(r => {
+    if (!q) return true;
+    return [r.Nombre_y_Apellido, r.Cedula, r.Telefono]
+      .some(v => String(v || "").toLowerCase().includes(q));
+  });
+  document.getElementById("tbody-formacion").innerHTML = rows.map(r => `
+    <tr>
+      <td><strong>${esc(r.Nombre_y_Apellido)}</strong></td>
+      <td>${esc(r.Cedula)}</td>
+      <td>${esc(r.Telefono || "-")}</td>
+      <td>${contactButtons(r.Telefono)}</td>
+    </tr>
+  `).join("");
+}
+
+function renderAgroTable() {
+  const q = document.getElementById("search-agro").value.trim().toLowerCase();
+  const rows = state.agro.filter(r => {
+    if (!q) return true;
+    return [r.Estado_Region, r.Perfil_General, r.Rubros_Principales, r.Actividad_Destacada]
+      .some(v => String(v || "").toLowerCase().includes(q));
+  });
+  document.getElementById("tbody-agro").innerHTML = rows.map(r => `
+    <tr>
+      <td><strong>${esc(r.Estado_Region)}</strong></td>
+      <td>${esc(r.Perfil_General)}</td>
+      <td>${esc(r.Rubros_Principales)}</td>
+      <td>${esc(r.Actividad_Destacada)}</td>
+    </tr>
+  `).join("");
+}
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    const tab = btn.dataset.tab;
+    document.getElementById("panel-" + tab).classList.add("active");
+    if (tab === "resumen" && mapInstance) setTimeout(() => mapInstance.invalidateSize(), 120);
+  });
+});
+
+["search-comunas", "filter-comunas-parroquia"].forEach(id => document.getElementById(id).addEventListener("input", renderComunasTable));
+["search-formadores", "filter-formadores-rol"].forEach(id => document.getElementById(id).addEventListener("input", renderFormadoresTable));
+["search-ubch", "filter-ubch-comuna"].forEach(id => document.getElementById(id).addEventListener("input", renderUbchTable));
+["search-productivo", "filter-productivo-comuna", "filter-productivo-tipo"].forEach(id => document.getElementById(id).addEventListener("input", renderProductivoTable));
+document.getElementById("search-formacion").addEventListener("input", renderFormacionTable);
+document.getElementById("search-agro").addEventListener("input", renderAgroTable);
+document.getElementById("mapParroquiaFilter").addEventListener("change", renderMap);
+
+const addModal = document.getElementById("addModal");
+const targetSheetSelect = document.getElementById("targetSheet");
+
+function buildFormFields(sheetKey) {
+  const defs = FORM_FIELDS[sheetKey] || [];
+  document.getElementById("dynamicFields").innerHTML = defs.map(f => `
+    <div class="field">
+      <label for="fld_${f.name}">${esc(f.label)}</label>
+      <input id="fld_${f.name}" name="${f.name}" type="${f.type || "text"}" ${f.step ? `step="${f.step}"` : ""} placeholder="${esc(f.placeholder || "")}">
+    </div>
+  `).join("");
+}
+
+function openAddModal(sheetKey = "comunas") {
+  targetSheetSelect.value = sheetKey;
+  buildFormFields(sheetKey);
+  addModal.classList.add("open");
+}
+
+document.getElementById("btnOpenAdd").addEventListener("click", () => {
+  const activeTab = document.querySelector(".tab-btn.active")?.dataset.tab;
+  openAddModal(SHEET_MAP[activeTab] ? activeTab : "comunas");
+});
+document.querySelectorAll("[data-add-sheet]").forEach(btn => btn.addEventListener("click", () => openAddModal(btn.dataset.addSheet)));
+targetSheetSelect.addEventListener("change", e => buildFormFields(e.target.value));
+document.getElementById("closeAddModal").addEventListener("click", () => addModal.classList.remove("open"));
+document.getElementById("cancelAddModal").addEventListener("click", () => addModal.classList.remove("open"));
+
+document.getElementById("addForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const sheetKey = targetSheetSelect.value;
+  const defs = FORM_FIELDS[sheetKey] || [];
+  const record = {};
+  defs.forEach(f => {
+    const val = document.getElementById("fld_" + f.name)?.value ?? "";
+    record[f.name] = (f.type === "number" && val !== "") ? Number(val) : String(val).trim();
+  });
+
+  state[sheetKey].push(record);
+  saveState();
+  renderAll();
+  addModal.classList.remove("open");
+  showToast("Registro guardado");
+
+  const url = getScriptUrl();
+  if (url) {
+    try {
+      updateSyncBadge("Guardando en Google Sheets...", "live");
+      await fetch(url, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ sheet: SHEET_MAP[sheetKey].sheetName, record })
+      });
+      showToast("Enviado a Google Sheets");
+      updateSyncBadge("Sincronizado con Google Sheets", "live");
+    } catch (err) {
+      updateSyncBadge("Error al enviar a Sheets", "err");
+    }
+  }
+});
+
+const syncModal = document.getElementById("syncModal");
+const scriptUrlInput = document.getElementById("scriptUrlInput");
+
+document.getElementById("btnOpenSync").addEventListener("click", () => {
+  scriptUrlInput.value = getScriptUrl();
+  syncModal.classList.add("open");
+});
+document.getElementById("closeSyncModal").addEventListener("click", () => syncModal.classList.remove("open"));
+document.getElementById("clearUrlBtn").addEventListener("click", () => {
+  scriptUrlInput.value = "";
+  setScriptUrl("");
+  showToast("URL limpiada");
+});
+document.getElementById("saveUrlBtn").addEventListener("click", async () => {
+  const val = scriptUrlInput.value.trim();
+  setScriptUrl(val);
+  syncModal.classList.remove("open");
+  if (val) await syncFromGoogleSheets();
+});
+
+async function syncFromGoogleSheets() {
+  const url = getScriptUrl();
+  if (!url) {
+    showToast("Configura primero la URL de Google Apps Script");
+    return;
+  }
+  updateSyncBadge("Actualizando desde Sheets...", "live");
+  let anyOk = false;
+  for (const [key, meta] of Object.entries(SHEET_MAP)) {
+    try {
+      const sep = url.includes("?") ? "&" : "?";
+      const res = await fetch(`${url}${sep}sheet=${encodeURIComponent(meta.sheetName)}`, { cache: "no-store" });
+      if (!res.ok) continue;
+      const json = await res.json();
+      if (json && json.ok && Array.isArray(json.rows)) {
+        state[key] = json.rows;
+        anyOk = true;
+      }
+    } catch (err) {}
+  }
+  if (anyOk) {
+    saveState();
+    renderAll();
+    updateSyncBadge("Sincronizado con Google Sheets", "live");
+    showToast("Datos actualizados desde Google Sheets");
+  } else {
+    updateSyncBadge("Sin respuesta de Sheets", "err");
+  }
+}
+
+document.getElementById("btnRefresh").addEventListener("click", syncFromGoogleSheets);
+
+document.getElementById("excelInput").addEventListener("change", (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (evt) => {
+    try {
+      const wb = XLSX.read(evt.target.result, { type: "array" });
+      let imported = 0;
+      for (const [key, meta] of Object.entries(SHEET_MAP)) {
+        if (wb.SheetNames.includes(meta.sheetName)) {
+          state[key] = XLSX.utils.sheet_to_json(wb.Sheets[meta.sheetName], { defval: "" });
+          imported += 1;
+        }
+      }
+      if (imported > 0) {
+        saveState();
+        renderAll();
+        showToast("Archivo importado");
+      }
+    } catch (err) {}
+    e.target.value = "";
+  };
+  reader.readAsArrayBuffer(file);
+});
+
+document.getElementById("btnExportExcel").addEventListener("click", () => {
+  const wb = XLSX.utils.book_new();
+  for (const [key, meta] of Object.entries(SHEET_MAP)) {
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state[key] || []), meta.sheetName);
+  }
+  XLSX.writeFile(wb, "Sistema_Territorio_Comunal_Actualizado.xlsx");
+});
+
+document.getElementById("btnRestoreExcel").addEventListener("click", () => {
+  state = structuredClone(INITIAL_DATA);
+  saveState();
+  renderAll();
+  showToast("Datos originales restaurados");
+});
+
+renderAll();
+if (getScriptUrl()) syncFromGoogleSheets();
+</script>
+</body>
+</html>
