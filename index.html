@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Escuela Agroecológica Indio Rangel</title>
-  
+
   <!-- Leaflet CSS para Mapa Interactivo -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <!-- Chart.js para Gráficas -->
@@ -186,7 +186,6 @@
       background-color: var(--danger);
     }
 
-    /* Tarjetas de Resumen */
     .grid-resumen {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
@@ -216,7 +215,6 @@
       color: var(--accent);
     }
 
-    /* Sección de Mapa y Gráficas */
     .grid-visual {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
@@ -240,16 +238,36 @@
       padding-bottom: 6px;
     }
 
+    .barra-mapa {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .barra-mapa label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--danger);
+    }
+
+    .barra-mapa select {
+      flex: 1 1 180px;
+      padding: 6px 8px;
+      font-size: 0.86rem;
+    }
+
     #mapa-territorial {
       width: 100%;
-      height: 270px;
+      height: 255px;
       border-radius: 6px;
       z-index: 1;
     }
 
     .caja-grafica {
       position: relative;
-      height: 240px;
+      height: 265px;
       width: 100%;
     }
 
@@ -404,22 +422,21 @@
         <span id="punto-estado" class="punto"></span>
         <span id="texto-estado">Sin conectar a Google Sheets</span>
       </div>
-      <div id="contador-registros" style="font-size: 0.85rem; font-weight: 600;">0 registros</div>
+      <div id="contador-registros" style="font-size: 0.85rem; font-weight: 600;">0 registros visibles</div>
     </section>
 
-    <!-- Resumen Ejecutivo -->
     <section class="grid-resumen">
       <div class="tarjeta-kpi">
         <div class="kpi-titulo">Total General (6 Áreas)</div>
         <div class="kpi-valor" id="kpi-total-global">0</div>
       </div>
       <div class="tarjeta-kpi">
-        <div class="kpi-titulo">En Pestaña Actual</div>
-        <div class="kpi-valor" id="kpi-pestana-actual">0</div>
+        <div class="kpi-titulo">Comunas Registradas</div>
+        <div class="kpi-valor" id="kpi-total-comunas">0</div>
       </div>
       <div class="tarjeta-kpi">
-        <div class="kpi-titulo">Parroquias Detectadas</div>
-        <div class="kpi-valor" id="kpi-parroquias">0</div>
+        <div class="kpi-titulo">Parroquia con Más Comunas</div>
+        <div class="kpi-valor" id="kpi-top-parroquia" style="font-size: 1.05rem;">—</div>
       </div>
       <div class="tarjeta-kpi">
         <div class="kpi-titulo">Con Teléfono / Contacto</div>
@@ -427,27 +444,31 @@
       </div>
     </section>
 
-    <!-- Mapa Interactivo y Gráficas -->
     <section class="grid-visual">
       <div class="panel" style="margin-bottom: 0;">
         <h3>Mapa Territorial (Municipio José Félix Ribas)</h3>
+        <div class="barra-mapa">
+          <label for="selector-mapa-parroquia">Marcar parroquia:</label>
+          <select id="selector-mapa-parroquia">
+            <option value="">Todas las parroquias</option>
+          </select>
+          <button type="button" id="btn-limpiar-mapa" class="btn-secondary" style="padding: 6px 9px; font-size: 0.78rem;">Ver todo</button>
+        </div>
         <div id="mapa-territorial"></div>
       </div>
 
       <div class="panel" style="margin-bottom: 0;">
-        <h3>Resumen por Área y Distribución Territorial</h3>
+        <h3>Comunas por Parroquia (Mayor a Menor)</h3>
         <div class="caja-grafica">
-          <canvas id="grafica-areas"></canvas>
+          <canvas id="grafica-comunas-parroquia"></canvas>
         </div>
       </div>
     </section>
 
     <div style="height: 14px;"></div>
 
-    <!-- Pestañas -->
     <nav id="barra-pestanas" class="pestanas" aria-label="Pestañas de datos"></nav>
 
-    <!-- Tabla de Datos -->
     <section class="panel">
       <div class="controles-tabla">
         <input type="text" id="input-buscar" class="buscar" placeholder="Buscar por nombre, comuna, teléfono, parroquia..." />
@@ -465,7 +486,6 @@
     </section>
   </main>
 
-  <!-- Modal para configurar URL /exec -->
   <div id="modal-sheets" class="modal-fondo">
     <div class="modal-caja">
       <h2>Sincronización con Google Sheets</h2>
@@ -480,7 +500,6 @@
     </div>
   </div>
 
-  <!-- Modal para nuevo registro -->
   <div id="modal-registro" class="modal-fondo">
     <div class="modal-caja">
       <h2 id="titulo-modal-registro">Nuevo registro</h2>
@@ -504,17 +523,13 @@
       { key: "Referencia_Agroproductiva", label: "Referencia Agroproductiva" }
     ];
 
-    // Coordenadas de referencia en Municipio José Félix Ribas, Aragua
-    const COORDENADAS_PARROQUIAS = {
-      "la victoria": [10.2278, -67.3314],
-      "juan vicente bolivar": [10.2285, -67.3320],
-      "zuata": [10.1842, -67.3811],
-      "el consejo": [10.2361, -67.2658],
-      "las guacamayas": [10.1514, -67.3247],
-      "pao de zarate": [10.1350, -67.2530],
-      "castor nieves rios": [10.2410, -67.3180],
-      "la mora": [10.2445, -67.3125]
-    };
+    const PARROQUIAS_BASE_RIBAS = [
+      { nombre: "Juan Vicente Bolívar (La Victoria)", alias: ["juan vicente bolivar", "la victoria", "bolivar"], coords: [10.2278, -67.3314] },
+      { nombre: "Castor Nieves Ríos (La Mora)", alias: ["castor nieves rios", "la mora", "castor nieves"], coords: [10.2445, -67.3125] },
+      { nombre: "Las Guacamayas", alias: ["las guacamayas", "guacamayas"], coords: [10.1514, -67.3247] },
+      { nombre: "Pao de Zárate", alias: ["pao de zarate", "el pao", "pao"], coords: [10.1350, -67.2530] },
+      { nombre: "Zuata", alias: ["zuata"], coords: [10.1842, -67.3811] }
+    ];
 
     const CLAVE_URL_SHEETS = "sheets_script_url_eir";
     const CLAVE_LOGO_EIR = "logo_escuela_indio_rangel";
@@ -522,11 +537,12 @@
     let pestanaActual = SHEETS_CONFIG[0].key;
     let datosPorPestana = {};
     let columnasPorPestana = {};
+    let parroquiaMarcadaMapa = "";
     let mapaLeaflet = null;
     let capaMarcadores = null;
     let instanciaGrafica = null;
 
-    // 1. Manejo de Logo desde Galería
+    // Logo desde galería
     const btnCargarLogo = document.getElementById("btn-cargar-logo");
     const inputLogo = document.getElementById("archivo-logo");
     const imgLogo = document.getElementById("logo-escuela");
@@ -562,21 +578,31 @@
       });
     }
 
-    // 2. Inicializar Mapa Leaflet
-    function iniciarMapa() {
-      mapaLeaflet = L.map("mapa-territorial").setView([10.2278, -67.3314], 12);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: "&copy; OpenStreetMap"
-      }).addTo(mapaLeaflet);
-      capaMarcadores = L.layerGroup().addTo(mapaLeaflet);
-    }
-
     function normalizarTexto(txt) {
       return String(txt || "")
         .toLowerCase()
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .trim();
+    }
+
+    function resolverCoordsParroquia(nombreParroquia, indiceFallback = 0) {
+      const norm = normalizarTexto(nombreParroquia);
+      for (const item of PARROQUIAS_BASE_RIBAS) {
+        if (normalizarTexto(item.nombre) === norm) return item.coords;
+        if (item.alias.some((a) => norm.includes(a) || a.includes(norm))) {
+          return item.coords;
+        }
+      }
+      return [10.2278 + (indiceFallback * 0.004), -67.3314 + (indiceFallback * 0.004)];
+    }
+
+    function iniciarMapa() {
+      mapaLeaflet = L.map("mapa-territorial").setView([10.205, -67.32], 11);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap"
+      }).addTo(mapaLeaflet);
+      capaMarcadores = L.layerGroup().addTo(mapaLeaflet);
     }
 
     function extraerTelefono(fila) {
@@ -588,7 +614,6 @@
           if (limpio.length >= 7) return limpio;
         }
       }
-      // Búsqueda secundaria por formato de número en cualquier columna
       for (const v of Object.values(fila)) {
         const str = String(v || "").trim();
         const match = str.match(/(?:\+?58|0)?4(?:12|14|16|24|26)\d{7}/);
@@ -611,65 +636,130 @@
       if (!fila || typeof fila !== "object") return "";
       for (const [k, v] of Object.entries(fila)) {
         const keyNorm = normalizarTexto(k);
-        if (keyNorm.includes("parroquia") || keyNorm.includes("sector") || keyNorm.includes("territorio")) {
+        if (keyNorm.includes("parroquia")) {
+          return String(v || "").trim();
+        }
+      }
+      for (const [k, v] of Object.entries(fila)) {
+        const keyNorm = normalizarTexto(k);
+        if (keyNorm.includes("sector") || keyNorm.includes("territorio")) {
           return String(v || "").trim();
         }
       }
       return "";
     }
 
+    function calcularComunasPorParroquia() {
+      const comunas = Array.isArray(datosPorPestana["Estructura_Comunal"])
+        ? datosPorPestana["Estructura_Comunal"]
+        : [];
+
+      const mapaConteo = new Map();
+
+      PARROQUIAS_BASE_RIBAS.forEach((p) => {
+        mapaConteo.set(p.nombre, { nombre: p.nombre, cantidad: 0 });
+      });
+
+      comunas.forEach((fila) => {
+        const raw = extraerParroquia(fila);
+        if (!raw) return;
+        const norm = normalizarTexto(raw);
+        let etiquetaFinal = raw;
+
+        const matchBase = PARROQUIAS_BASE_RIBAS.find(
+          (p) => normalizarTexto(p.nombre) === norm || p.alias.some((a) => norm.includes(a))
+        );
+        if (matchBase) {
+          etiquetaFinal = matchBase.nombre;
+        }
+
+        const actual = mapaConteo.get(etiquetaFinal) || { nombre: etiquetaFinal, cantidad: 0 };
+        actual.cantidad += 1;
+        mapaConteo.set(etiquetaFinal, actual);
+      });
+
+      return Array.from(mapaConteo.values()).sort((a, b) => b.cantidad - a.cantidad);
+    }
+
+    function poblarSelectoresParroquia() {
+      const selectorMapa = document.getElementById("selector-mapa-parroquia");
+      const filtroTabla = document.getElementById("filtro-parroquia");
+
+      const opciones = new Set(PARROQUIAS_BASE_RIBAS.map((p) => p.nombre));
+
+      Object.values(datosPorPestana).forEach((arr) => {
+        if (!Array.isArray(arr)) return;
+        arr.forEach((fila) => {
+          const p = extraerParroquia(fila);
+          if (p) opciones.add(p);
+        });
+      });
+
+      const listaOrdenada = Array.from(opciones);
+
+      selectorMapa.innerHTML = '<option value="">Todas las parroquias</option>';
+      listaOrdenada.forEach((nombre) => {
+        const opt = document.createElement("option");
+        opt.value = nombre;
+        opt.textContent = nombre;
+        selectorMapa.appendChild(opt);
+      });
+      selectorMapa.value = parroquiaMarcadaMapa;
+
+      const valorPrevioFiltro = filtroTabla.value;
+      filtroTabla.innerHTML = '<option value="">Todas las parroquias</option>';
+      listaOrdenada.forEach((nombre) => {
+        const opt = document.createElement("option");
+        opt.value = nombre;
+        opt.textContent = nombre;
+        filtroTabla.appendChild(opt);
+      });
+      if (listaOrdenada.includes(valorPrevioFiltro)) {
+        filtroTabla.value = valorPrevioFiltro;
+      }
+    }
+
     function actualizarResumenYGraficas() {
       let totalGlobal = 0;
-      const conteosPorArea = [];
-
       SHEETS_CONFIG.forEach((cfg) => {
         const arr = Array.isArray(datosPorPestana[cfg.key]) ? datosPorPestana[cfg.key] : [];
         totalGlobal += arr.length;
-        conteosPorArea.push(arr.length);
       });
 
-      const filasActuales = Array.isArray(datosPorPestana[pestanaActual]) ? datosPorPestana[pestanaActual] : [];
-      const parroquiasSet = new Set();
-      let conTelefono = 0;
+      const comunasArr = Array.isArray(datosPorPestana["Estructura_Comunal"])
+        ? datosPorPestana["Estructura_Comunal"]
+        : [];
+      const rankingComunas = calcularComunasPorParroquia();
+      const topParroquia = rankingComunas.length > 0 && rankingComunas[0].cantidad > 0
+        ? `${rankingComunas[0].nombre} (${rankingComunas[0].cantidad})`
+        : "Sin datos";
 
+      const filasActuales = Array.isArray(datosPorPestana[pestanaActual]) ? datosPorPestana[pestanaActual] : [];
+      let conTelefono = 0;
       filasActuales.forEach((fila) => {
-        const p = extraerParroquia(fila);
-        if (p) parroquiasSet.add(p);
         if (extraerTelefono(fila)) conTelefono++;
       });
 
       document.getElementById("kpi-total-global").textContent = totalGlobal;
-      document.getElementById("kpi-pestana-actual").textContent = filasActuales.length;
-      document.getElementById("kpi-parroquias").textContent = parroquiasSet.size;
+      document.getElementById("kpi-total-comunas").textContent = comunasArr.length;
+      document.getElementById("kpi-top-parroquia").textContent = topParroquia;
       document.getElementById("kpi-contactos").textContent = conTelefono;
 
-      // Actualizar selector de parroquias
-      const selectParroquia = document.getElementById("filtro-parroquia");
-      const valorPrevio = selectParroquia.value;
-      selectParroquia.innerHTML = '<option value="">Todas las parroquias</option>';
-      Array.from(parroquiasSet).sort().forEach((p) => {
-        const opt = document.createElement("option");
-        opt.value = p;
-        opt.textContent = p;
-        selectParroquia.appendChild(opt);
-      });
-      if (Array.from(parroquiasSet).includes(valorPrevio)) {
-        selectParroquia.value = valorPrevio;
-      }
+      poblarSelectoresParroquia();
 
-      // Actualizar Gráfica de Barras
-      const ctx = document.getElementById("grafica-areas").getContext("2d");
+      // Gráfica: Comunas por Parroquia
+      const ctx = document.getElementById("grafica-comunas-parroquia").getContext("2d");
       if (instanciaGrafica) {
         instanciaGrafica.destroy();
       }
       instanciaGrafica = new Chart(ctx, {
         type: "bar",
         data: {
-          labels: SHEETS_CONFIG.map((c) => c.label),
+          labels: rankingComunas.map((item) => item.nombre),
           datasets: [{
-            label: "Registros",
-            data: conteosPorArea,
-            backgroundColor: "#b91c1c",
+            label: "Comunas",
+            data: rankingComunas.map((item) => item.cantidad),
+            backgroundColor: rankingComunas.map((_, idx) => idx === 0 ? "#7f1d1d" : "#b91c1c"),
             borderColor: "#7f1d1d",
             borderWidth: 1,
             borderRadius: 5
@@ -687,52 +777,54 @@
         }
       });
 
-      actualizarMapa(filasActuales);
+      actualizarMapa();
     }
 
-    function actualizarMapa(filas) {
+    function actualizarMapa() {
       if (!mapaLeaflet || !capaMarcadores) return;
       capaMarcadores.clearLayers();
 
-      const agrupado = {};
-      filas.forEach((fila) => {
-        const parrRaw = extraerParroquia(fila) || "La Victoria";
-        const parrNorm = normalizarTexto(parrRaw);
-        agrupado[parrNorm] = agrupado[parrNorm] || { nombre: parrRaw, cantidad: 0 };
-        agrupado[parrNorm].cantidad++;
-      });
+      const rankingComunas = calcularComunasPorParroquia();
+      const conteoMap = new Map(rankingComunas.map((r) => [normalizarTexto(r.nombre), r.cantidad]));
 
-      const entradas = Object.entries(agrupado);
-      if (entradas.length === 0) {
-        L.marker([10.2278, -67.3314])
-          .bindPopup("<strong>Escuela Agroecológica Indio Rangel</strong><br>La Victoria, Aragua")
-          .addTo(capaMarcadores);
-        return;
-      }
+      const parroquiasParaMostrar = parroquiaMarcadaMapa
+        ? [parroquiaMarcadaMapa]
+        : Array.from(new Set([
+            ...PARROQUIAS_BASE_RIBAS.map((p) => p.nombre),
+            ...rankingComunas.map((r) => r.nombre)
+          ]));
 
-      entradas.forEach(([normKey, info], idx) => {
-        let coords = [10.2278, -67.3314];
-        for (const [k, c] of Object.entries(COORDENADAS_PARROQUIAS)) {
-          if (normKey.includes(k) || k.includes(normKey)) {
-            coords = c;
-            break;
-          }
-        }
-        // Pequeño desplazamiento si no coincide con parroquia conocida para evitar solapamiento
-        const lat = coords[0] + (idx * 0.0025);
-        const lng = coords[1] + (idx * 0.0025);
+      parroquiasParaMostrar.forEach((nombreParroquia, idx) => {
+        const coords = resolverCoordsParroquia(nombreParroquia, idx);
+        const cantComunas = conteoMap.get(normalizarTexto(nombreParroquia)) || 0;
+        const esMarcada = Boolean(parroquiaMarcadaMapa) && normalizarTexto(parroquiaMarcadaMapa) === normalizarTexto(nombreParroquia);
 
-        L.circleMarker([lat, lng], {
-          radius: Math.min(18, 7 + info.cantidad),
-          fillColor: "#b91c1c",
-          color: "#7f1d1d",
-          weight: 2,
+        const circulo = L.circleMarker(coords, {
+          radius: esMarcada ? 18 : Math.min(15, 8 + cantComunas),
+          fillColor: esMarcada ? "#dc2626" : "#b91c1c",
+          color: esMarcada ? "#fef08a" : "#7f1d1d",
+          weight: esMarcada ? 4 : 2,
           opacity: 1,
-          fillOpacity: 0.75
+          fillOpacity: esMarcada ? 0.92 : 0.72
         })
-          .bindPopup(`<strong>${escaparHtml(info.nombre)}</strong><br>Registros: ${info.cantidad}`)
+          .bindPopup(`
+            <strong>${escaparHtml(nombreParroquia)}</strong><br>
+            Comunas registradas: <strong>${cantComunas}</strong>
+          `)
           .addTo(capaMarcadores);
+
+        if (esMarcada) {
+          L.marker(coords)
+            .bindPopup(`<strong>Parroquia seleccionada:</strong><br>${escaparHtml(nombreParroquia)}<br>Comunas: ${cantComunas}`)
+            .addTo(capaMarcadores)
+            .openPopup();
+          mapaLeaflet.setView(coords, 13);
+        }
       });
+
+      if (!parroquiaMarcadaMapa) {
+        mapaLeaflet.setView([10.205, -67.32], 11);
+      }
     }
 
     function obtenerUrlExec() {
@@ -794,7 +886,7 @@
       const filasConIndice = filasOriginales
         .map((fila, idx) => ({ fila, idx }))
         .filter(({ fila }) => {
-          if (filtroParroquia && extraerParroquia(fila) !== filtroParroquia) {
+          if (filtroParroquia && normalizarTexto(extraerParroquia(fila)) !== normalizarTexto(filtroParroquia)) {
             return false;
           }
           if (!textoFiltro) return true;
@@ -885,7 +977,7 @@
         }
 
         datosPorPestana[sheetName] = Array.isArray(data.rows) ? data.rows : [];
-        actualizarEstado("conectado", `Conectado a Google Sheets`);
+        actualizarEstado("conectado", "Conectado a Google Sheets");
         actualizarResumenYGraficas();
         if (sheetName === pestanaActual) {
           renderTabla();
@@ -943,6 +1035,18 @@
         console.error("Error al eliminar en Sheets:", err);
       }
     }
+
+    // Eventos de mapa y filtros
+    document.getElementById("selector-mapa-parroquia").onchange = (e) => {
+      parroquiaMarcadaMapa = e.target.value || "";
+      actualizarMapa();
+    };
+
+    document.getElementById("btn-limpiar-mapa").onclick = () => {
+      parroquiaMarcadaMapa = "";
+      document.getElementById("selector-mapa-parroquia").value = "";
+      actualizarMapa();
+    };
 
     // Modal Sheets
     const modalSheets = document.getElementById("modal-sheets");
