@@ -5,26 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Escuela Agroecológica Indio Rangel</title>
 
-  <!-- Leaflet CSS para Mapa Interactivo -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <!-- Chart.js para Gráficas -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <!-- Leaflet JS -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
   <style>
     :root {
-      --bg-page: #fdf4f4;
+      --bg-page: #f4f5f7;
       --bg-card: #ffffff;
-      --accent: #b91c1c;
-      --accent-hover: #991b1b;
-      --accent-soft: #fee2e2;
-      --danger: #7f1d1d;
-      --text-main: #291313;
-      --text-muted: #6b4c4c;
-      --border-soft: #fecaca;
-      --wa-color: #15803d;
-      --call-color: #1d4ed8;
+      --red-dark: #7f1d1d;
+      --red-main: #b91c1c;
+      --red-hover: #991b1b;
+      --red-soft: #fee2e2;
+      --red-border: #e5c4c4;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+      --wa-green: #15803d;
+      --call-blue: #1d4ed8;
     }
 
     * {
@@ -38,283 +35,247 @@
       color: var(--text-main);
     }
 
-    .encabezado-escuela {
+    /* Cabecera superior roja con logo y nombre */
+    .topbar {
+      background-color: var(--red-dark);
+      color: #ffffff;
+      padding: 12px 16px;
+    }
+
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 12px;
-      padding: 14px 18px;
-      background-color: var(--accent);
-      color: #ffffff;
-      box-shadow: 0 2px 6px rgba(127, 29, 29, 0.2);
+      gap: 10px;
     }
 
-    .marca-grupo {
+    .brand-box {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       min-width: 0;
-      flex: 1 1 240px;
     }
 
-    .logo-escuela {
-      width: 58px;
-      height: 58px;
+    .brand-logo {
+      width: 44px;
+      height: 44px;
       object-fit: contain;
-      border-radius: 8px;
       background-color: #ffffff;
-      padding: 4px;
+      border-radius: 6px;
+      padding: 3px;
       flex-shrink: 0;
     }
 
-    .titulo-escuela {
-      margin: 0 0 6px 0;
-      font-size: 1.18rem;
-      line-height: 1.25;
+    .brand-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.2;
       color: #ffffff;
     }
 
-    .acciones-cabecera {
+    .brand-subtitle {
+      margin: 2px 0 0 0;
+      font-size: 0.78rem;
+      color: #fecaca;
+    }
+
+    .btn-logo-galeria {
+      background-color: #ffffff;
+      color: var(--red-dark);
+      border: none;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Barra de herramientas debajo del encabezado */
+    .toolbar-wrap {
+      background-color: var(--red-main);
+      padding: 8px 16px;
+      border-bottom: 1px solid var(--red-dark);
+    }
+
+    .toolbar {
+      max-width: 1200px;
+      margin: 0 auto;
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
     }
 
-    button, .btn-accion-link {
-      border: none;
-      border-radius: 6px;
-      padding: 8px 12px;
-      font-size: 0.88rem;
-      cursor: pointer;
-      text-decoration: none;
+    .pill-status {
+      background-color: #ffffff;
+      color: var(--red-main);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 4px;
+      gap: 5px;
     }
 
-    .btn-logo {
-      padding: 6px 10px;
-      font-size: 0.82rem;
-      background-color: #ffffff;
-      color: var(--accent);
-      font-weight: 600;
-    }
-
-    .btn-primary {
-      background-color: var(--accent);
+    .pill-btn {
+      background-color: rgba(255, 255, 255, 0.14);
       color: #ffffff;
-      font-weight: 600;
-    }
-
-    .btn-primary:hover {
-      background-color: var(--accent-hover);
-    }
-
-    .btn-secondary {
-      background-color: var(--accent-soft);
-      color: var(--danger);
-      font-weight: 600;
-    }
-
-    .btn-call {
-      background-color: var(--call-color);
-      color: #ffffff;
-      padding: 5px 8px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 6px;
+      padding: 5px 10px;
       font-size: 0.78rem;
       font-weight: 600;
+      cursor: pointer;
     }
 
-    .btn-wa {
-      background-color: var(--wa-color);
-      color: #ffffff;
-      padding: 5px 8px;
-      font-size: 0.78rem;
-      font-weight: 600;
+    .pill-btn:hover {
+      background-color: rgba(255, 255, 255, 0.25);
     }
 
-    .btn-delete {
-      background-color: var(--danger);
-      color: #ffffff;
-      padding: 5px 8px;
-      font-size: 0.78rem;
-      font-weight: 600;
-    }
-
-    .contenedor {
-      max-width: 1180px;
+    .main-container {
+      max-width: 1200px;
       margin: 0 auto;
       padding: 14px;
     }
 
-    .barra-estado {
+    /* Pestañas */
+    .tabs-bar {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
       flex-wrap: wrap;
-      gap: 10px;
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-soft);
-      border-radius: 8px;
-      padding: 10px 14px;
+      gap: 6px;
       margin-bottom: 14px;
     }
 
-    .estado-conexion {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.9rem;
+    .tab-btn {
+      background-color: #ffffff;
+      color: #374151;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      padding: 6px 11px;
+      font-size: 0.8rem;
       font-weight: 600;
+      cursor: pointer;
     }
 
-    .punto {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background-color: #9ca3af;
-      display: inline-block;
+    .tab-btn.active {
+      background-color: var(--red-main);
+      color: #ffffff;
+      border-color: var(--red-main);
     }
 
-    .punto.conectado {
-      background-color: #16a34a;
-    }
-
-    .punto.error {
-      background-color: var(--danger);
-    }
-
-    .grid-resumen {
+    /* Tarjetas de resumen */
+    .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
       gap: 10px;
       margin-bottom: 14px;
     }
 
-    .tarjeta-kpi {
+    .kpi-card {
       background-color: var(--bg-card);
-      border: 1px solid var(--border-soft);
-      border-left: 4px solid var(--accent);
+      border: 1px solid #e5e7eb;
       border-radius: 8px;
-      padding: 12px;
+      padding: 12px 14px;
     }
 
-    .kpi-titulo {
-      font-size: 0.78rem;
+    .kpi-label {
+      font-size: 0.72rem;
+      font-weight: 700;
       text-transform: uppercase;
       color: var(--text-muted);
-      font-weight: 700;
       margin-bottom: 4px;
     }
 
-    .kpi-valor {
-      font-size: 1.55rem;
+    .kpi-num {
+      font-size: 1.45rem;
       font-weight: 800;
-      color: var(--accent);
+      color: var(--red-main);
+      line-height: 1.15;
     }
 
-    .grid-visual {
+    .kpi-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Gráficas lado a lado en escritorio, apiladas en móvil */
+    .charts-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
       gap: 12px;
       margin-bottom: 14px;
     }
 
-    .panel {
+    .card-box {
       background-color: var(--bg-card);
-      border: 1px solid var(--border-soft);
+      border: 1px solid #e5e7eb;
       border-radius: 8px;
-      padding: 12px;
+      padding: 12px 14px;
       margin-bottom: 14px;
     }
 
-    .panel h3 {
-      margin: 0 0 10px 0;
-      font-size: 0.96rem;
-      color: var(--danger);
-      border-bottom: 1px solid var(--border-soft);
-      padding-bottom: 6px;
-    }
-
-    .barra-mapa {
+    .card-header-flex {
       display: flex;
       align-items: center;
-      gap: 8px;
+      justify-content: space-between;
       flex-wrap: wrap;
-      margin-bottom: 8px;
-    }
-
-    .barra-mapa label {
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--danger);
-    }
-
-    .barra-mapa select {
-      flex: 1 1 180px;
-      padding: 6px 8px;
-      font-size: 0.86rem;
-    }
-
-    #mapa-territorial {
-      width: 100%;
-      height: 255px;
-      border-radius: 6px;
-      z-index: 1;
-    }
-
-    .caja-grafica {
-      position: relative;
-      height: 265px;
-      width: 100%;
-    }
-
-    .pestanas {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 12px;
-    }
-
-    .pestana-btn {
-      background-color: var(--bg-card);
-      color: var(--text-main);
-      border: 1px solid var(--border-soft);
-      white-space: nowrap;
-      font-size: 0.85rem;
-    }
-
-    .pestana-btn.activa {
-      background-color: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
-      font-weight: 600;
-    }
-
-    .controles-tabla {
-      display: flex;
       gap: 8px;
-      flex-wrap: wrap;
       margin-bottom: 10px;
     }
 
-    input, select {
-      padding: 8px 10px;
-      border: 1px solid var(--border-soft);
+    .card-title {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    select.parroquia-select {
+      padding: 5px 9px;
+      border: 1px solid #d1d5db;
       border-radius: 6px;
-      font-size: 0.9rem;
-      color: var(--text-main);
+      font-size: 0.82rem;
       background-color: #ffffff;
+      color: #111827;
     }
 
-    input.buscar {
-      flex: 1 1 200px;
+    .chart-wrap {
+      position: relative;
+      height: 230px;
+      width: 100%;
     }
 
-    .tabla-envoltura {
+    #mapa-comunas {
+      width: 100%;
+      height: 270px;
+      border-radius: 6px;
+      border: 1px solid #e5e7eb;
+      z-index: 1;
+    }
+
+    /* Tabla y acciones de fila */
+    .table-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .table-toolbar input {
+      flex: 1 1 220px;
+      padding: 7px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+
+    .table-scroll {
       width: 100%;
       overflow-x: auto;
     }
@@ -322,34 +283,58 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      background-color: var(--bg-card);
-      font-size: 0.85rem;
+      font-size: 0.82rem;
     }
 
     th, td {
-      border: 1px solid var(--border-soft);
-      padding: 8px;
+      border: 1px solid #e5e7eb;
+      padding: 7px 8px;
       text-align: left;
       vertical-align: middle;
     }
 
     th {
-      background-color: var(--accent-soft);
-      color: var(--danger);
+      background-color: var(--red-soft);
+      color: var(--red-dark);
       font-weight: 700;
     }
 
-    .celda-acciones {
+    .row-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 4px;
-      min-width: 155px;
+      min-width: 165px;
     }
 
-    .modal-fondo {
+    .act-btn {
+      border: none;
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #ffffff;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-block;
+    }
+
+    .act-call {
+      background-color: var(--call-blue);
+    }
+
+    .act-wa {
+      background-color: var(--wa-green);
+    }
+
+    .act-del {
+      background-color: var(--red-main);
+    }
+
+    /* Modales */
+    .modal-bg {
       position: fixed;
       inset: 0;
-      background-color: rgba(0, 0, 0, 0.55);
+      background-color: rgba(0, 0, 0, 0.5);
       display: none;
       align-items: center;
       justify-content: center;
@@ -357,803 +342,769 @@
       z-index: 1000;
     }
 
-    .modal-fondo.abierto {
+    .modal-bg.open {
       display: flex;
     }
 
-    .modal-caja {
+    .modal-card {
+      background-color: #ffffff;
+      border-radius: 8px;
       width: 100%;
-      max-width: 480px;
+      max-width: 460px;
       max-height: 90vh;
       overflow-y: auto;
-      background-color: var(--bg-card);
-      border-radius: 10px;
       padding: 16px;
-      border: 1px solid var(--border-soft);
     }
 
-    .modal-caja h2 {
-      margin-top: 0;
-      font-size: 1.05rem;
-      color: var(--danger);
+    .modal-card h3 {
+      margin: 0 0 12px 0;
+      font-size: 1rem;
+      color: var(--red-dark);
     }
 
-    .campo-form {
+    .form-group {
       display: flex;
       flex-direction: column;
       gap: 4px;
       margin-bottom: 10px;
     }
 
-    .campo-form label {
-      font-size: 0.84rem;
+    .form-group label {
+      font-size: 0.8rem;
       font-weight: 600;
     }
 
-    .modal-acciones {
+    .form-group input {
+      padding: 7px 9px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+
+    .modal-footer {
       display: flex;
       justify-content: flex-end;
       gap: 8px;
       margin-top: 12px;
     }
+
+    .btn-cancel {
+      background-color: #e5e7eb;
+      color: #1f2937;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-save {
+      background-color: var(--red-main);
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
-  <header class="encabezado-escuela">
-    <div class="marca-grupo">
-      <img id="logo-escuela" src="" alt="Logo Escuela Agroecológica Indio Rangel" class="logo-escuela" />
-      <div class="texto-escuela">
-        <h1 class="titulo-escuela">Escuela Agroecológica Indio Rangel</h1>
-        <button type="button" id="btn-cargar-logo" class="btn-logo">Cargar logo desde galería</button>
-        <input type="file" id="archivo-logo" accept="image/*" style="display: none;" />
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-box">
+        <img id="logo-escuela" src="" alt="Logo Escuela Agroecológica Indio Rangel" class="brand-logo" />
+        <div>
+          <h1 class="brand-title">Escuela Agroecológica Indio Rangel</h1>
+          <p class="brand-subtitle">Comunas, Consejos Comunales, UBCh, Formación y Producción Campesina</p>
+        </div>
       </div>
-    </div>
-
-    <div class="acciones-cabecera">
-      <button type="button" id="btn-abrir-sheets" class="btn-logo">Google Sheets</button>
-      <button type="button" id="btn-actualizar" class="btn-logo">Actualizar</button>
-      <button type="button" id="btn-nuevo-registro" class="btn-logo">+ Nuevo registro</button>
+      <div>
+        <button type="button" id="btn-cargar-logo" class="btn-logo-galeria">Cargar logo desde galería</button>
+        <input type="file" id="input-logo" accept="image/*" style="display: none;" />
+      </div>
     </div>
   </header>
 
-  <main class="contenedor">
-    <section class="barra-estado">
-      <div class="estado-conexion">
-        <span id="punto-estado" class="punto"></span>
-        <span id="texto-estado">Sin conectar a Google Sheets</span>
-      </div>
-      <div id="contador-registros" style="font-size: 0.85rem; font-weight: 600;">0 registros visibles</div>
-    </section>
+  <div class="toolbar-wrap">
+    <div class="toolbar">
+      <span class="pill-status" id="estado-pill">Sin respuesta de Sheets</span>
+      <button type="button" class="pill-btn" id="btn-actualizar">Actualizar</button>
+      <button type="button" class="pill-btn" id="btn-nuevo">+ Nuevo registro</button>
+      <button type="button" class="pill-btn" id="btn-sheets">Google Sheets</button>
+    </div>
+  </div>
 
-    <section class="grid-resumen">
-      <div class="tarjeta-kpi">
-        <div class="kpi-titulo">Total General (6 Áreas)</div>
-        <div class="kpi-valor" id="kpi-total-global">0</div>
-      </div>
-      <div class="tarjeta-kpi">
-        <div class="kpi-titulo">Comunas Registradas</div>
-        <div class="kpi-valor" id="kpi-total-comunas">0</div>
-      </div>
-      <div class="tarjeta-kpi">
-        <div class="kpi-titulo">Parroquia con Más Comunas</div>
-        <div class="kpi-valor" id="kpi-top-parroquia" style="font-size: 1.05rem;">—</div>
-      </div>
-      <div class="tarjeta-kpi">
-        <div class="kpi-titulo">Con Teléfono / Contacto</div>
-        <div class="kpi-valor" id="kpi-contactos">0</div>
-      </div>
-    </section>
+  <main class="main-container">
+    <nav class="tabs-bar" id="tabs-bar"></nav>
 
-    <section class="grid-visual">
-      <div class="panel" style="margin-bottom: 0;">
-        <h3>Mapa Territorial (Municipio José Félix Ribas)</h3>
-        <div class="barra-mapa">
-          <label for="selector-mapa-parroquia">Marcar parroquia:</label>
-          <select id="selector-mapa-parroquia">
+    <!-- Vista Resumen y Mapa (igual a tu captura) -->
+    <section id="vista-resumen">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">COMUNAS REGISTRADAS</div>
+          <div class="kpi-num" id="kpi-comunas">0</div>
+          <div class="kpi-sub">Municipio José Félix Ribas</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">CONSEJOS COMUNALES</div>
+          <div class="kpi-num" id="kpi-consejos">0</div>
+          <div class="kpi-sub">Reportados en comunas</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">FORMADORES COMUNALES</div>
+          <div class="kpi-num" id="kpi-formadores">0</div>
+          <div class="kpi-sub">Estructura comunal</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">CENTROS / JEFES UBCH</div>
+          <div class="kpi-num" id="kpi-ubch">0</div>
+          <div class="kpi-sub">Estructura política</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">VOCEROS PRODUCTIVOS</div>
+          <div class="kpi-num" id="kpi-productivos">0</div>
+          <div class="kpi-sub">Producción y campesino</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">FORMACIÓN EIR</div>
+          <div class="kpi-num" id="kpi-formacion">0</div>
+          <div class="kpi-sub">Participantes registrados</div>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="card-box" style="margin-bottom: 0;">
+          <div class="card-header-flex">
+            <h2 class="card-title">Comunas y Consejos Comunales por Parroquia</h2>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chart-parroquias"></canvas>
+          </div>
+        </div>
+
+        <div class="card-box" style="margin-bottom: 0;">
+          <div class="card-header-flex">
+            <h2 class="card-title">Voceros Productivos por Rubro o Área</h2>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chart-rubros"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div style="height: 14px;"></div>
+
+      <div class="card-box">
+        <div class="card-header-flex">
+          <h2 class="card-title">Mapa Territorial de Comunas</h2>
+          <select id="select-parroquia-mapa" class="parroquia-select" aria-label="Seleccionar parroquia en el mapa">
             <option value="">Todas las parroquias</option>
           </select>
-          <button type="button" id="btn-limpiar-mapa" class="btn-secondary" style="padding: 6px 9px; font-size: 0.78rem;">Ver todo</button>
         </div>
-        <div id="mapa-territorial"></div>
-      </div>
-
-      <div class="panel" style="margin-bottom: 0;">
-        <h3>Comunas por Parroquia (Mayor a Menor)</h3>
-        <div class="caja-grafica">
-          <canvas id="grafica-comunas-parroquia"></canvas>
-        </div>
+        <div id="mapa-comunas"></div>
       </div>
     </section>
 
-    <div style="height: 14px;"></div>
-
-    <nav id="barra-pestanas" class="pestanas" aria-label="Pestañas de datos"></nav>
-
-    <section class="panel">
-      <div class="controles-tabla">
-        <input type="text" id="input-buscar" class="buscar" placeholder="Buscar por nombre, comuna, teléfono, parroquia..." />
-        <select id="filtro-parroquia">
-          <option value="">Todas las parroquias</option>
-        </select>
+    <!-- Vista Tabla por Pestaña -->
+    <section id="vista-tabla" class="card-box" style="display: none;">
+      <div class="card-header-flex">
+        <h2 class="card-title" id="titulo-pestana-tabla">Registros</h2>
+        <span id="total-pestana-texto" style="font-size: 0.8rem; color: var(--text-muted);">0 registros</span>
       </div>
-
-      <div class="tabla-envoltura">
+      <div class="table-toolbar">
+        <input type="text" id="buscar-tabla" placeholder="Buscar por nombre, parroquia, comuna, teléfono..." />
+      </div>
+      <div class="table-scroll">
         <table>
-          <thead id="tabla-cabecera"></thead>
-          <tbody id="tabla-cuerpo"></tbody>
+          <thead id="thead-registros"></thead>
+          <tbody id="tbody-registros"></tbody>
         </table>
       </div>
     </section>
   </main>
 
-  <div id="modal-sheets" class="modal-fondo">
-    <div class="modal-caja">
-      <h2>Sincronización con Google Sheets</h2>
-      <div class="campo-form">
-        <label for="input-url-exec">URL de Google Apps Script (/exec)</label>
-        <input type="url" id="input-url-exec" placeholder="https://script.google.com/macros/s/.../exec" />
+  <!-- Modal URL Google Sheets -->
+  <div class="modal-bg" id="modal-sheets">
+    <div class="modal-card">
+      <h3>Configurar Google Sheets (/exec)</h3>
+      <div class="form-group">
+        <label for="input-exec-url">URL de implementación web de Apps Script</label>
+        <input type="url" id="input-exec-url" placeholder="https://script.google.com/macros/s/.../exec" />
       </div>
-      <div class="modal-acciones">
-        <button type="button" id="btn-cerrar-sheets" class="btn-secondary">Cancelar</button>
-        <button type="button" id="btn-guardar-sheets" class="btn-primary">Guardar y sincronizar</button>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" id="cerrar-sheets">Cancelar</button>
+        <button type="button" class="btn-save" id="guardar-sheets">Guardar y sincronizar</button>
       </div>
     </div>
   </div>
 
-  <div id="modal-registro" class="modal-fondo">
-    <div class="modal-caja">
-      <h2 id="titulo-modal-registro">Nuevo registro</h2>
-      <form id="form-registro">
-        <div id="campos-dinamicos"></div>
-        <div class="modal-acciones">
-          <button type="button" id="btn-cancelar-registro" class="btn-secondary">Cancelar</button>
-          <button type="submit" class="btn-primary">Guardar registro</button>
+  <!-- Modal Nuevo Registro -->
+  <div class="modal-bg" id="modal-nuevo">
+    <div class="modal-card">
+      <h3 id="titulo-modal-nuevo">Nuevo registro</h3>
+      <form id="form-nuevo">
+        <div id="campos-form-nuevo"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" id="cancelar-nuevo">Cancelar</button>
+          <button type="submit" class="btn-save">Guardar</button>
         </div>
       </form>
     </div>
   </div>
 
   <script>
-    const SHEETS_CONFIG = [
+    const PESTANAS = [
+      { key: "Resumen_y_Mapa", label: "Resumen y Mapa", esResumen: true },
       { key: "Estructura_Comunal", label: "Comunas" },
       { key: "Formadores_Comunales", label: "Formadores Comunales" },
       { key: "Estructura_UBCh", label: "Estructura UBCh" },
       { key: "Productivo_y_Campesino", label: "Productivo y Campesino" },
-      { key: "Formacion_EIR", label: "Formación EIR" },
+      { key: "Formacion_EIR", label: "Formacion EIR" },
       { key: "Referencia_Agroproductiva", label: "Referencia Agroproductiva" }
     ];
 
-    const PARROQUIAS_BASE_RIBAS = [
-      { nombre: "Juan Vicente Bolívar (La Victoria)", alias: ["juan vicente bolivar", "la victoria", "bolivar"], coords: [10.2278, -67.3314] },
-      { nombre: "Castor Nieves Ríos (La Mora)", alias: ["castor nieves rios", "la mora", "castor nieves"], coords: [10.2445, -67.3125] },
+    const PARROQUIAS_RIBAS = [
+      { nombre: "Juan Vicente Bolívar y Ponte", alias: ["juan vicente bolivar", "la victoria", "bolivar"], coords: [10.2278, -67.3314] },
+      { nombre: "Castor Nieves Ríos", alias: ["castor nieves rios", "la mora", "castor nieves"], coords: [10.2445, -67.3125] },
       { nombre: "Las Guacamayas", alias: ["las guacamayas", "guacamayas"], coords: [10.1514, -67.3247] },
       { nombre: "Pao de Zárate", alias: ["pao de zarate", "el pao", "pao"], coords: [10.1350, -67.2530] },
       { nombre: "Zuata", alias: ["zuata"], coords: [10.1842, -67.3811] }
     ];
 
-    const CLAVE_URL_SHEETS = "sheets_script_url_eir";
-    const CLAVE_LOGO_EIR = "logo_escuela_indio_rangel";
+    const CLAVE_LOGO = "eir_logo_galeria_v1";
+    const CLAVE_URL = "eir_sheets_exec_url_v1";
 
-    let pestanaActual = SHEETS_CONFIG[0].key;
-    let datosPorPestana = {};
-    let columnasPorPestana = {};
-    let parroquiaMarcadaMapa = "";
-    let mapaLeaflet = null;
-    let capaMarcadores = null;
-    let instanciaGrafica = null;
+    let pestanaActiva = "Resumen_y_Mapa";
+    let parroquiaMapaSeleccionada = "";
+    let datosSheets = {};
+    let mapa = null;
+    let capaPuntos = null;
+    let chartParroquias = null;
+    let chartRubros = null;
 
     // Logo desde galería
-    const btnCargarLogo = document.getElementById("btn-cargar-logo");
-    const inputLogo = document.getElementById("archivo-logo");
+    const btnLogo = document.getElementById("btn-cargar-logo");
+    const inputLogo = document.getElementById("input-logo");
     const imgLogo = document.getElementById("logo-escuela");
 
-    const logoGuardado = localStorage.getItem(CLAVE_LOGO_EIR);
-    if (logoGuardado && imgLogo) {
+    const logoGuardado = localStorage.getItem(CLAVE_LOGO);
+    if (logoGuardado) {
       imgLogo.src = logoGuardado;
-    } else if (imgLogo) {
+    } else {
       imgLogo.style.display = "none";
     }
 
-    if (btnCargarLogo && inputLogo) {
-      btnCargarLogo.addEventListener("click", () => inputLogo.click());
-    }
+    btnLogo.addEventListener("click", () => inputLogo.click());
+    inputLogo.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const base64 = String(reader.result || "");
+        imgLogo.src = base64;
+        imgLogo.style.display = "block";
+        try {
+          localStorage.setItem(CLAVE_LOGO, base64);
+        } catch (err) {
+          alert("La imagen es demasiado pesada para guardarse en el navegador.");
+        }
+      };
+      reader.readAsDataURL(file);
+    });
 
-    if (inputLogo && imgLogo) {
-      inputLogo.addEventListener("change", (evento) => {
-        const archivo = evento.target.files && evento.target.files[0];
-        if (!archivo) return;
-
-        const lector = new FileReader();
-        lector.onload = () => {
-          const imagenBase64 = String(lector.result || "");
-          imgLogo.src = imagenBase64;
-          imgLogo.style.display = "block";
-          try {
-            localStorage.setItem(CLAVE_LOGO_EIR, imagenBase64);
-          } catch (err) {
-            alert("La imagen es muy pesada para guardarse en este navegador. Prueba con otra imagen del logo.");
-          }
-        };
-        lector.readAsDataURL(archivo);
-      });
-    }
-
-    function normalizarTexto(txt) {
-      return String(txt || "")
+    function norm(v) {
+      return String(v || "")
         .toLowerCase()
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .trim();
     }
 
-    function resolverCoordsParroquia(nombreParroquia, indiceFallback = 0) {
-      const norm = normalizarTexto(nombreParroquia);
-      for (const item of PARROQUIAS_BASE_RIBAS) {
-        if (normalizarTexto(item.nombre) === norm) return item.coords;
-        if (item.alias.some((a) => norm.includes(a) || a.includes(norm))) {
-          return item.coords;
-        }
-      }
-      return [10.2278 + (indiceFallback * 0.004), -67.3314 + (indiceFallback * 0.004)];
-    }
-
-    function iniciarMapa() {
-      mapaLeaflet = L.map("mapa-territorial").setView([10.205, -67.32], 11);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: "&copy; OpenStreetMap"
-      }).addTo(mapaLeaflet);
-      capaMarcadores = L.layerGroup().addTo(mapaLeaflet);
-    }
-
-    function extraerTelefono(fila) {
-      if (!fila || typeof fila !== "object") return "";
-      for (const [k, v] of Object.entries(fila)) {
-        const keyNorm = normalizarTexto(k);
-        if (keyNorm.includes("tel") || keyNorm.includes("cel") || keyNorm.includes("whatsapp") || keyNorm.includes("contacto")) {
-          const limpio = String(v || "").replace(/[^\d+]/g, "");
-          if (limpio.length >= 7) return limpio;
-        }
-      }
-      for (const v of Object.values(fila)) {
-        const str = String(v || "").trim();
-        const match = str.match(/(?:\+?58|0)?4(?:12|14|16|24|26)\d{7}/);
-        if (match) return match[0];
-      }
-      return "";
-    }
-
-    function formatearWhatsApp(tel) {
-      let digitos = String(tel || "").replace(/\D/g, "");
-      if (digitos.startsWith("0")) {
-        digitos = "58" + digitos.slice(1);
-      } else if (digitos.length === 10 && digitos.startsWith("4")) {
-        digitos = "58" + digitos;
-      }
-      return digitos;
-    }
-
-    function extraerParroquia(fila) {
-      if (!fila || typeof fila !== "object") return "";
-      for (const [k, v] of Object.entries(fila)) {
-        const keyNorm = normalizarTexto(k);
-        if (keyNorm.includes("parroquia")) {
-          return String(v || "").trim();
-        }
-      }
-      for (const [k, v] of Object.entries(fila)) {
-        const keyNorm = normalizarTexto(k);
-        if (keyNorm.includes("sector") || keyNorm.includes("territorio")) {
-          return String(v || "").trim();
-        }
-      }
-      return "";
-    }
-
-    function calcularComunasPorParroquia() {
-      const comunas = Array.isArray(datosPorPestana["Estructura_Comunal"])
-        ? datosPorPestana["Estructura_Comunal"]
-        : [];
-
-      const mapaConteo = new Map();
-
-      PARROQUIAS_BASE_RIBAS.forEach((p) => {
-        mapaConteo.set(p.nombre, { nombre: p.nombre, cantidad: 0 });
-      });
-
-      comunas.forEach((fila) => {
-        const raw = extraerParroquia(fila);
-        if (!raw) return;
-        const norm = normalizarTexto(raw);
-        let etiquetaFinal = raw;
-
-        const matchBase = PARROQUIAS_BASE_RIBAS.find(
-          (p) => normalizarTexto(p.nombre) === norm || p.alias.some((a) => norm.includes(a))
-        );
-        if (matchBase) {
-          etiquetaFinal = matchBase.nombre;
-        }
-
-        const actual = mapaConteo.get(etiquetaFinal) || { nombre: etiquetaFinal, cantidad: 0 };
-        actual.cantidad += 1;
-        mapaConteo.set(etiquetaFinal, actual);
-      });
-
-      return Array.from(mapaConteo.values()).sort((a, b) => b.cantidad - a.cantidad);
-    }
-
-    function poblarSelectoresParroquia() {
-      const selectorMapa = document.getElementById("selector-mapa-parroquia");
-      const filtroTabla = document.getElementById("filtro-parroquia");
-
-      const opciones = new Set(PARROQUIAS_BASE_RIBAS.map((p) => p.nombre));
-
-      Object.values(datosPorPestana).forEach((arr) => {
-        if (!Array.isArray(arr)) return;
-        arr.forEach((fila) => {
-          const p = extraerParroquia(fila);
-          if (p) opciones.add(p);
-        });
-      });
-
-      const listaOrdenada = Array.from(opciones);
-
-      selectorMapa.innerHTML = '<option value="">Todas las parroquias</option>';
-      listaOrdenada.forEach((nombre) => {
-        const opt = document.createElement("option");
-        opt.value = nombre;
-        opt.textContent = nombre;
-        selectorMapa.appendChild(opt);
-      });
-      selectorMapa.value = parroquiaMarcadaMapa;
-
-      const valorPrevioFiltro = filtroTabla.value;
-      filtroTabla.innerHTML = '<option value="">Todas las parroquias</option>';
-      listaOrdenada.forEach((nombre) => {
-        const opt = document.createElement("option");
-        opt.value = nombre;
-        opt.textContent = nombre;
-        filtroTabla.appendChild(opt);
-      });
-      if (listaOrdenada.includes(valorPrevioFiltro)) {
-        filtroTabla.value = valorPrevioFiltro;
-      }
-    }
-
-    function actualizarResumenYGraficas() {
-      let totalGlobal = 0;
-      SHEETS_CONFIG.forEach((cfg) => {
-        const arr = Array.isArray(datosPorPestana[cfg.key]) ? datosPorPestana[cfg.key] : [];
-        totalGlobal += arr.length;
-      });
-
-      const comunasArr = Array.isArray(datosPorPestana["Estructura_Comunal"])
-        ? datosPorPestana["Estructura_Comunal"]
-        : [];
-      const rankingComunas = calcularComunasPorParroquia();
-      const topParroquia = rankingComunas.length > 0 && rankingComunas[0].cantidad > 0
-        ? `${rankingComunas[0].nombre} (${rankingComunas[0].cantidad})`
-        : "Sin datos";
-
-      const filasActuales = Array.isArray(datosPorPestana[pestanaActual]) ? datosPorPestana[pestanaActual] : [];
-      let conTelefono = 0;
-      filasActuales.forEach((fila) => {
-        if (extraerTelefono(fila)) conTelefono++;
-      });
-
-      document.getElementById("kpi-total-global").textContent = totalGlobal;
-      document.getElementById("kpi-total-comunas").textContent = comunasArr.length;
-      document.getElementById("kpi-top-parroquia").textContent = topParroquia;
-      document.getElementById("kpi-contactos").textContent = conTelefono;
-
-      poblarSelectoresParroquia();
-
-      // Gráfica: Comunas por Parroquia
-      const ctx = document.getElementById("grafica-comunas-parroquia").getContext("2d");
-      if (instanciaGrafica) {
-        instanciaGrafica.destroy();
-      }
-      instanciaGrafica = new Chart(ctx, {
-        type: "bar",
-        data: {
-          labels: rankingComunas.map((item) => item.nombre),
-          datasets: [{
-            label: "Comunas",
-            data: rankingComunas.map((item) => item.cantidad),
-            backgroundColor: rankingComunas.map((_, idx) => idx === 0 ? "#7f1d1d" : "#b91c1c"),
-            borderColor: "#7f1d1d",
-            borderWidth: 1,
-            borderRadius: 5
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false }
-          },
-          scales: {
-            y: { beginAtZero: true, ticks: { precision: 0 } }
-          }
-        }
-      });
-
-      actualizarMapa();
-    }
-
-    function actualizarMapa() {
-      if (!mapaLeaflet || !capaMarcadores) return;
-      capaMarcadores.clearLayers();
-
-      const rankingComunas = calcularComunasPorParroquia();
-      const conteoMap = new Map(rankingComunas.map((r) => [normalizarTexto(r.nombre), r.cantidad]));
-
-      const parroquiasParaMostrar = parroquiaMarcadaMapa
-        ? [parroquiaMarcadaMapa]
-        : Array.from(new Set([
-            ...PARROQUIAS_BASE_RIBAS.map((p) => p.nombre),
-            ...rankingComunas.map((r) => r.nombre)
-          ]));
-
-      parroquiasParaMostrar.forEach((nombreParroquia, idx) => {
-        const coords = resolverCoordsParroquia(nombreParroquia, idx);
-        const cantComunas = conteoMap.get(normalizarTexto(nombreParroquia)) || 0;
-        const esMarcada = Boolean(parroquiaMarcadaMapa) && normalizarTexto(parroquiaMarcadaMapa) === normalizarTexto(nombreParroquia);
-
-        const circulo = L.circleMarker(coords, {
-          radius: esMarcada ? 18 : Math.min(15, 8 + cantComunas),
-          fillColor: esMarcada ? "#dc2626" : "#b91c1c",
-          color: esMarcada ? "#fef08a" : "#7f1d1d",
-          weight: esMarcada ? 4 : 2,
-          opacity: 1,
-          fillOpacity: esMarcada ? 0.92 : 0.72
-        })
-          .bindPopup(`
-            <strong>${escaparHtml(nombreParroquia)}</strong><br>
-            Comunas registradas: <strong>${cantComunas}</strong>
-          `)
-          .addTo(capaMarcadores);
-
-        if (esMarcada) {
-          L.marker(coords)
-            .bindPopup(`<strong>Parroquia seleccionada:</strong><br>${escaparHtml(nombreParroquia)}<br>Comunas: ${cantComunas}`)
-            .addTo(capaMarcadores)
-            .openPopup();
-          mapaLeaflet.setView(coords, 13);
-        }
-      });
-
-      if (!parroquiaMarcadaMapa) {
-        mapaLeaflet.setView([10.205, -67.32], 11);
-      }
-    }
-
-    function obtenerUrlExec() {
-      return (localStorage.getItem(CLAVE_URL_SHEETS) || "").trim();
-    }
-
-    function actualizarEstado(tipo, mensaje) {
-      const punto = document.getElementById("punto-estado");
-      const texto = document.getElementById("texto-estado");
-      punto.className = "punto" + (tipo ? " " + tipo : "");
-      texto.textContent = mensaje;
-    }
-
-    function renderPestanas() {
-      const barra = document.getElementById("barra-pestanas");
-      barra.innerHTML = "";
-      SHEETS_CONFIG.forEach((cfg) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "pestana-btn" + (cfg.key === pestanaActual ? " activa" : "");
-        btn.textContent = cfg.label;
-        btn.onclick = () => {
-          pestanaActual = cfg.key;
-          renderPestanas();
-          actualizarResumenYGraficas();
-          renderTabla();
-          if (!datosPorPestana[pestanaActual]) {
-            cargarPestanaDesdeSheets(pestanaActual);
-          }
-        };
-        barra.appendChild(btn);
-      });
-    }
-
-    function obtenerColumnas(sheetName, filas) {
-      if (Array.isArray(filas) && filas.length > 0) {
-        const keys = Object.keys(filas[0]);
-        columnasPorPestana[sheetName] = keys;
-        return keys;
-      }
-      if (Array.isArray(columnasPorPestana[sheetName]) && columnasPorPestana[sheetName].length > 0) {
-        return columnasPorPestana[sheetName];
-      }
-      return ["Nombre", "Parroquia", "Comuna", "Telefono", "Observacion"];
-    }
-
-    function renderTabla() {
-      const textoFiltro = normalizarTexto(document.getElementById("input-buscar").value);
-      const filtroParroquia = document.getElementById("filtro-parroquia").value;
-      const filasOriginales = Array.isArray(datosPorPestana[pestanaActual]) ? datosPorPestana[pestanaActual] : [];
-      const columnas = obtenerColumnas(pestanaActual, filasOriginales);
-
-      const thead = document.getElementById("tabla-cabecera");
-      const tbody = document.getElementById("tabla-cuerpo");
-      const contador = document.getElementById("contador-registros");
-
-      thead.innerHTML = "<tr>" + columnas.map((col) => `<th>${escaparHtml(col)}</th>`).join("") + "<th>Acciones</th></tr>";
-
-      const filasConIndice = filasOriginales
-        .map((fila, idx) => ({ fila, idx }))
-        .filter(({ fila }) => {
-          if (filtroParroquia && normalizarTexto(extraerParroquia(fila)) !== normalizarTexto(filtroParroquia)) {
-            return false;
-          }
-          if (!textoFiltro) return true;
-          return Object.values(fila || {}).some((val) => normalizarTexto(val).includes(textoFiltro));
-        });
-
-      contador.textContent = `${filasConIndice.length} registro(s) visibles`;
-
-      if (filasConIndice.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="${columnas.length + 1}">No hay registros para mostrar en esta pestaña.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = "";
-      filasConIndice.forEach(({ fila, idx }) => {
-        const tr = document.createElement("tr");
-        columnas.forEach((col) => {
-          const td = document.createElement("td");
-          td.textContent = fila[col] ?? "";
-          tr.appendChild(td);
-        });
-
-        const tdAccion = document.createElement("td");
-        const contAcciones = document.createElement("div");
-        contAcciones.className = "celda-acciones";
-
-        const tel = extraerTelefono(fila);
-        if (tel) {
-          const linkLlamar = document.createElement("a");
-          linkLlamar.href = `tel:${tel}`;
-          linkLlamar.className = "btn-accion-link btn-call";
-          linkLlamar.textContent = "Llamar";
-          contAcciones.appendChild(linkLlamar);
-
-          const waNum = formatearWhatsApp(tel);
-          if (waNum) {
-            const linkWa = document.createElement("a");
-            linkWa.href = `https://wa.me/${waNum}`;
-            linkWa.target = "_blank";
-            linkWa.rel = "noopener noreferrer";
-            linkWa.className = "btn-accion-link btn-wa";
-            linkWa.textContent = "WhatsApp";
-            contAcciones.appendChild(linkWa);
-          }
-        }
-
-        const btnEliminar = document.createElement("button");
-        btnEliminar.type = "button";
-        btnEliminar.className = "btn-delete";
-        btnEliminar.textContent = "Eliminar";
-        btnEliminar.onclick = () => eliminarRegistro(pestanaActual, idx, fila);
-        contAcciones.appendChild(btnEliminar);
-
-        tdAccion.appendChild(contAcciones);
-        tr.appendChild(tdAccion);
-        tbody.appendChild(tr);
-      });
-    }
-
-    function escaparHtml(valor) {
-      return String(valor ?? "")
+    function esc(v) {
+      return String(v ?? "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
 
-    async function cargarPestanaDesdeSheets(sheetName, silencioso = false) {
-      const url = obtenerUrlExec();
-      if (!url) {
-        actualizarEstado("error", "Falta configurar la URL /exec de Google Sheets");
+    function getCampo(fila, posiblesNombres) {
+      if (!fila || typeof fila !== "object") return "";
+      for (const [k, v] of Object.entries(fila)) {
+        const kn = norm(k);
+        if (posiblesNombres.some((p) => kn.includes(p))) {
+          return String(v ?? "").trim();
+        }
+      }
+      return "";
+    }
+
+    function getTelefono(fila) {
+      const directo = getCampo(fila, ["tel", "cel", "whatsapp", "contacto", "fono"]);
+      if (directo) {
+        const clean = directo.replace(/[^\d+]/g, "");
+        if (clean.length >= 7) return clean;
+      }
+      for (const v of Object.values(fila || {})) {
+        const m = String(v || "").match(/(?:\+?58|0)?4(?:12|14|16|24|26)\d{7}/);
+        if (m) return m[0];
+      }
+      return "";
+    }
+
+    function toWhatsApp(tel) {
+      let d = String(tel || "").replace(/\D/g, "");
+      if (d.startsWith("0")) d = "58" + d.slice(1);
+      else if (d.length === 10 && d.startsWith("4")) d = "58" + d;
+      return d;
+    }
+
+    function resolverParroquia(raw) {
+      const n = norm(raw);
+      for (const p of PARROQUIAS_RIBAS) {
+        if (norm(p.nombre) === n || p.alias.some((a) => n.includes(a) || a.includes(n))) {
+          return p.nombre;
+        }
+      }
+      return raw || "Sin parroquia";
+    }
+
+    function resolverCoords(nombreParroquia, idx = 0) {
+      const n = norm(nombreParroquia);
+      for (const p of PARROQUIAS_RIBAS) {
+        if (norm(p.nombre) === n || p.alias.some((a) => n.includes(a) || a.includes(n))) {
+          return p.coords;
+        }
+      }
+      return [10.2278 + idx * 0.003, -67.3314 + idx * 0.003];
+    }
+
+    function renderPestanas() {
+      const bar = document.getElementById("tabs-bar");
+      bar.innerHTML = "";
+      PESTANAS.forEach((p) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tab-btn" + (p.key === pestanaActiva ? " active" : "");
+        btn.textContent = p.label;
+        btn.onclick = () => {
+          pestanaActiva = p.key;
+          renderPestanas();
+          alternarVista();
+          if (!p.esResumen && !datosSheets[p.key]) {
+            cargarHoja(p.key);
+          }
+        };
+        bar.appendChild(btn);
+      });
+    }
+
+    function alternarVista() {
+      const esResumen = pestanaActiva === "Resumen_y_Mapa";
+      document.getElementById("vista-resumen").style.display = esResumen ? "block" : "none";
+      document.getElementById("vista-tabla").style.display = esResumen ? "none" : "block";
+
+      if (esResumen) {
+        actualizarDashboard();
+        if (mapa) {
+          setTimeout(() => mapa.invalidateSize(), 120);
+        }
+      } else {
+        const infoPestana = PESTANAS.find((x) => x.key === pestanaActiva);
+        document.getElementById("titulo-pestana-tabla").textContent = infoPestana ? infoPestana.label : pestanaActiva;
         renderTabla();
+      }
+    }
+
+    function iniciarMapa() {
+      mapa = L.map("mapa-comunas").setView([10.21, -67.32], 12);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap"
+      }).addTo(mapa);
+      capaPuntos = L.layerGroup().addTo(mapa);
+    }
+
+    function actualizarDashboard() {
+      const comunas = datosSheets["Estructura_Comunal"] || [];
+      const formadores = datosSheets["Formadores_Comunales"] || [];
+      const ubch = datosSheets["Estructura_UBCh"] || [];
+      const productivos = datosSheets["Productivo_y_Campesino"] || [];
+      const formacion = datosSheets["Formacion_EIR"] || [];
+
+      let totalConsejos = 0;
+      comunas.forEach((f) => {
+        const c = parseInt(getCampo(f, ["consejo", "cc"]), 10);
+        if (!Number.isNaN(c)) totalConsejos += c;
+      });
+
+      document.getElementById("kpi-comunas").textContent = comunas.length;
+      document.getElementById("kpi-consejos").textContent = totalConsejos;
+      document.getElementById("kpi-formadores").textContent = formadores.length;
+      document.getElementById("kpi-ubch").textContent = ubch.length;
+      document.getElementById("kpi-productivos").textContent = productivos.length;
+      document.getElementById("kpi-formacion").textContent = formacion.length;
+
+      // Conteo comunas y consejos por parroquia
+      const porParroquia = {};
+      PARROQUIAS_RIBAS.forEach((p) => {
+        porParroquia[p.nombre] = { comunas: 0, consejos: 0 };
+      });
+
+      comunas.forEach((f) => {
+        const pNombre = resolverParroquia(getCampo(f, ["parroquia", "sector"]));
+        if (!porParroquia[pNombre]) {
+          porParroquia[pNombre] = { comunas: 0, consejos: 0 };
+        }
+        porParroquia[pNombre].comunas += 1;
+        const cc = parseInt(getCampo(f, ["consejo", "cc"]), 10);
+        if (!Number.isNaN(cc)) porParroquia[pNombre].consejos += cc;
+      });
+
+      const labelsParr = Object.keys(porParroquia);
+      const dataComunas = labelsParr.map((k) => porParroquia[k].comunas);
+      const dataConsejos = labelsParr.map((k) => porParroquia[k].consejos);
+
+      // Poblar selector del mapa
+      const selMapa = document.getElementById("select-parroquia-mapa");
+      selMapa.innerHTML = '<option value="">Todas las parroquias</option>';
+      labelsParr.forEach((nombre) => {
+        const opt = document.createElement("option");
+        opt.value = nombre;
+        opt.textContent = nombre;
+        selMapa.appendChild(opt);
+      });
+      selMapa.value = parroquiaMapaSeleccionada;
+
+      // Gráfica 1: Comunas y Consejos Comunales por Parroquia
+      const ctx1 = document.getElementById("chart-parroquias").getContext("2d");
+      if (chartParroquias) chartParroquias.destroy();
+      chartParroquias = new Chart(ctx1, {
+        type: "bar",
+        data: {
+          labels: labelsParr,
+          datasets: [
+            {
+              label: "Comunas",
+              data: dataComunas,
+              backgroundColor: "#b91c1c"
+            },
+            {
+              label: "Consejos Comunales",
+              data: dataConsejos,
+              backgroundColor: "#f59e0b"
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+      });
+
+      // Gráfica 2: Voceros Productivos por Rubro o Área
+      const conteoRubros = {};
+      productivos.forEach((f) => {
+        const rubro = getCampo(f, ["rubro", "area", "produccion", "actividad"]) || "SIN ESPECIFICAR";
+        const keyRubro = rubro.toUpperCase();
+        conteoRubros[keyRubro] = (conteoRubros[keyRubro] || 0) + 1;
+      });
+
+      const rubrosOrdenados = Object.entries(conteoRubros)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 12);
+
+      const ctx2 = document.getElementById("chart-rubros").getContext("2d");
+      if (chartRubros) chartRubros.destroy();
+      chartRubros = new Chart(ctx2, {
+        type: "bar",
+        data: {
+          labels: rubrosOrdenados.map((x) => x[0]),
+          datasets: [{
+            label: "Voceros",
+            data: rubrosOrdenados.map((x) => x[1]),
+            backgroundColor: "#991b1b"
+          }]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+      });
+
+      // Marcadores en el mapa
+      if (mapa && capaPuntos) {
+        capaPuntos.clearLayers();
+        const listaMapa = parroquiaMapaSeleccionada ? [parroquiaMapaSeleccionada] : labelsParr;
+
+        listaMapa.forEach((nombreP, idx) => {
+          const coords = resolverCoords(nombreP, idx);
+          const info = porParroquia[nombreP] || { comunas: 0, consejos: 0 };
+          const marcada = Boolean(parroquiaMapaSeleccionada) && parroquiaMapaSeleccionada === nombreP;
+
+          L.circleMarker(coords, {
+            radius: marcada ? 16 : Math.min(14, 7 + info.comunas),
+            fillColor: marcada ? "#dc2626" : "#991b1b",
+            color: marcada ? "#fef08a" : "#ffffff",
+            weight: marcada ? 3 : 2,
+            fillOpacity: 0.88
+          })
+            .bindPopup(`<strong>${esc(nombreP)}</strong><br>Comunas: ${info.comunas}<br>Consejos Comunales: ${info.consejos}`)
+            .addTo(capaPuntos);
+
+          if (marcada) {
+            L.marker(coords)
+              .bindPopup(`<strong>Marcada:</strong> ${esc(nombreP)}<br>Comunas: ${info.comunas}`)
+              .addTo(capaPuntos)
+              .openPopup();
+            mapa.setView(coords, 13);
+          }
+        });
+
+        if (!parroquiaMapaSeleccionada) {
+          mapa.setView([10.21, -67.32], 12);
+        }
+      }
+    }
+
+    function getColumnas(filas) {
+      if (Array.isArray(filas) && filas.length > 0) {
+        return Object.keys(filas[0]);
+      }
+      return ["Nombre", "Parroquia", "Comuna", "Telefono", "Observacion"];
+    }
+
+    function renderTabla() {
+      const filtro = norm(document.getElementById("buscar-tabla").value);
+      const filas = Array.isArray(datosSheets[pestanaActiva]) ? datosSheets[pestanaActiva] : [];
+      const cols = getColumnas(filas);
+
+      const thead = document.getElementById("thead-registros");
+      const tbody = document.getElementById("tbody-registros");
+
+      thead.innerHTML = "<tr>" + cols.map((c) => `<th>${esc(c)}</th>`).join("") + "<th>Acciones</th></tr>";
+
+      const visibles = filas
+        .map((fila, idx) => ({ fila, idx }))
+        .filter(({ fila }) => {
+          if (!filtro) return true;
+          return Object.values(fila || {}).some((val) => norm(val).includes(filtro));
+        });
+
+      document.getElementById("total-pestana-texto").textContent = `${visibles.length} registro(s)`;
+
+      if (visibles.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${cols.length + 1}">No hay registros para mostrar.</td></tr>`;
         return;
       }
 
-      if (!silencioso) {
-        actualizarEstado("", `Cargando ${sheetName}...`);
+      tbody.innerHTML = "";
+      visibles.forEach(({ fila, idx }) => {
+        const tr = document.createElement("tr");
+        cols.forEach((c) => {
+          const td = document.createElement("td");
+          td.textContent = fila[c] ?? "";
+          tr.appendChild(td);
+        });
+
+        const tdAcc = document.createElement("td");
+        const box = document.createElement("div");
+        box.className = "row-actions";
+
+        const tel = getTelefono(fila);
+        if (tel) {
+          const aCall = document.createElement("a");
+          aCall.href = `tel:${tel}`;
+          aCall.className = "act-btn act-call";
+          aCall.textContent = "Llamar";
+          box.appendChild(aCall);
+
+          const wa = toWhatsApp(tel);
+          if (wa) {
+            const aWa = document.createElement("a");
+            aWa.href = `https://wa.me/${wa}`;
+            aWa.target = "_blank";
+            aWa.rel = "noopener noreferrer";
+            aWa.className = "act-btn act-wa";
+            aWa.textContent = "WhatsApp";
+            box.appendChild(aWa);
+          }
+        }
+
+        const btnDel = document.createElement("button");
+        btnDel.type = "button";
+        btnDel.className = "act-btn act-del";
+        btnDel.textContent = "Eliminar";
+        btnDel.onclick = () => eliminarFila(pestanaActiva, idx, fila);
+        box.appendChild(btnDel);
+
+        tdAcc.appendChild(box);
+        tr.appendChild(tdAcc);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function getUrlExec() {
+      return (localStorage.getItem(CLAVE_URL) || "").trim();
+    }
+
+    function setEstado(texto, ok = false) {
+      const pill = document.getElementById("estado-pill");
+      pill.textContent = texto;
+      pill.style.color = ok ? "#15803d" : "#b91c1c";
+    }
+
+    async function cargarHoja(sheetName, silencioso = false) {
+      const url = getUrlExec();
+      if (!url) {
+        setEstado("Sin respuesta de Sheets", false);
+        return;
       }
+      if (!silencioso) setEstado("Cargando...", false);
 
       try {
         const sep = url.includes("?") ? "&" : "?";
-        const resp = await fetch(`${url}${sep}sheet=${encodeURIComponent(sheetName)}&t=${Date.now()}`);
-        if (!resp.ok) throw new Error("Respuesta HTTP " + resp.status);
-        const data = await resp.json();
+        const res = await fetch(`${url}${sep}sheet=${encodeURIComponent(sheetName)}&t=${Date.now()}`);
+        const json = await res.json();
+        if (!json || json.ok === false) throw new Error(json && json.error);
 
-        if (!data || data.ok === false) {
-          throw new Error((data && data.error) || "Sin respuesta válida de Google Sheets");
-        }
-
-        datosPorPestana[sheetName] = Array.isArray(data.rows) ? data.rows : [];
-        actualizarEstado("conectado", "Conectado a Google Sheets");
-        actualizarResumenYGraficas();
-        if (sheetName === pestanaActual) {
-          renderTabla();
-        }
+        datosSheets[sheetName] = Array.isArray(json.rows) ? json.rows : [];
+        setEstado("Conectado a Sheets", true);
+        if (pestanaActiva === "Resumen_y_Mapa") actualizarDashboard();
+        if (pestanaActiva === sheetName) renderTabla();
       } catch (err) {
-        if (!silencioso) {
-          actualizarEstado("error", "Sin respuesta de Google Sheets");
-        }
         console.error(err);
-        renderTabla();
+        if (!silencioso) setEstado("Sin respuesta de Sheets", false);
       }
     }
 
-    async function cargarTodasLasPestanas() {
-      const url = obtenerUrlExec();
+    async function sincronizarTodo() {
+      const url = getUrlExec();
       if (!url) {
-        actualizarEstado("error", "Falta configurar la URL /exec de Google Sheets");
+        setEstado("Sin respuesta de Sheets", false);
         return;
       }
-      actualizarEstado("", "Sincronizando todas las áreas...");
-      await Promise.all(
-        SHEETS_CONFIG.map((cfg) => cargarPestanaDesdeSheets(cfg.key, true))
-      );
-      actualizarEstado("conectado", "Sincronizado con Google Sheets");
-      actualizarResumenYGraficas();
-      renderTabla();
+      setEstado("Sincronizando...", false);
+      const hojas = PESTANAS.filter((p) => !p.esResumen);
+      await Promise.all(hojas.map((h) => cargarHoja(h.key, true)));
+      setEstado("Conectado a Sheets", true);
+      actualizarDashboard();
+      if (pestanaActiva !== "Resumen_y_Mapa") renderTabla();
     }
 
-    async function eliminarRegistro(sheetName, rowIndex, record) {
-      const confirmar = confirm("¿Seguro que deseas eliminar este registro?");
-      if (!confirmar) return;
-
-      if (Array.isArray(datosPorPestana[sheetName])) {
-        datosPorPestana[sheetName].splice(rowIndex, 1);
+    async function eliminarFila(sheetName, idx, record) {
+      if (!confirm("¿Deseas eliminar este registro?")) return;
+      if (Array.isArray(datosSheets[sheetName])) {
+        datosSheets[sheetName].splice(idx, 1);
       }
-      actualizarResumenYGraficas();
       renderTabla();
+      actualizarDashboard();
 
-      const scriptUrl = obtenerUrlExec();
-      if (!scriptUrl) return;
-
+      const url = getUrlExec();
+      if (!url) return;
       try {
-        await fetch(scriptUrl, {
+        await fetch(url, {
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
             action: "delete",
             sheet: sheetName,
-            rowNumber: rowIndex + 2,
-            record: record
+            rowNumber: idx + 2,
+            record
           })
         });
       } catch (err) {
-        console.error("Error al eliminar en Sheets:", err);
+        console.error(err);
       }
     }
 
-    // Eventos de mapa y filtros
-    document.getElementById("selector-mapa-parroquia").onchange = (e) => {
-      parroquiaMarcadaMapa = e.target.value || "";
-      actualizarMapa();
+    // Eventos
+    document.getElementById("select-parroquia-mapa").onchange = (e) => {
+      parroquiaMapaSeleccionada = e.target.value || "";
+      actualizarDashboard();
     };
 
-    document.getElementById("btn-limpiar-mapa").onclick = () => {
-      parroquiaMarcadaMapa = "";
-      document.getElementById("selector-mapa-parroquia").value = "";
-      actualizarMapa();
-    };
+    document.getElementById("buscar-tabla").oninput = () => renderTabla();
+    document.getElementById("btn-actualizar").onclick = () => sincronizarTodo();
 
     // Modal Sheets
     const modalSheets = document.getElementById("modal-sheets");
-    const inputUrlExec = document.getElementById("input-url-exec");
-
-    document.getElementById("btn-abrir-sheets").onclick = () => {
-      inputUrlExec.value = obtenerUrlExec();
-      modalSheets.classList.add("abierto");
+    document.getElementById("btn-sheets").onclick = () => {
+      document.getElementById("input-exec-url").value = getUrlExec();
+      modalSheets.classList.add("open");
     };
-
-    document.getElementById("btn-cerrar-sheets").onclick = () => {
-      modalSheets.classList.remove("abierto");
-    };
-
-    document.getElementById("btn-guardar-sheets").onclick = () => {
-      const limpia = (inputUrlExec.value || "").trim();
-      localStorage.setItem(CLAVE_URL_SHEETS, limpia);
-      modalSheets.classList.remove("abierto");
-      cargarTodasLasPestanas();
+    document.getElementById("cerrar-sheets").onclick = () => modalSheets.classList.remove("open");
+    document.getElementById("guardar-sheets").onclick = () => {
+      localStorage.setItem(CLAVE_URL, document.getElementById("input-exec-url").value.trim());
+      modalSheets.classList.remove("open");
+      sincronizarTodo();
     };
 
     // Modal Nuevo Registro
-    const modalRegistro = document.getElementById("modal-registro");
-    const camposDinamicos = document.getElementById("campos-dinamicos");
-    const formRegistro = document.getElementById("form-registro");
-
-    document.getElementById("btn-nuevo-registro").onclick = () => {
-      const filas = datosPorPestana[pestanaActual] || [];
-      const columnas = obtenerColumnas(pestanaActual, filas);
-      document.getElementById("titulo-modal-registro").textContent = `Nuevo registro — ${pestanaActual}`;
-      camposDinamicos.innerHTML = columnas
-        .map((col) => `
-          <div class="campo-form">
-            <label for="campo-${escaparHtml(col)}">${escaparHtml(col)}</label>
-            <input type="text" id="campo-${escaparHtml(col)}" name="${escaparHtml(col)}" />
+    const modalNuevo = document.getElementById("modal-nuevo");
+    const formNuevo = document.getElementById("form-nuevo");
+    document.getElementById("btn-nuevo").onclick = () => {
+      const targetSheet = pestanaActiva === "Resumen_y_Mapa" ? "Estructura_Comunal" : pestanaActiva;
+      const cols = getColumnas(datosSheets[targetSheet] || []);
+      document.getElementById("titulo-modal-nuevo").textContent = "Nuevo registro — " + targetSheet;
+      document.getElementById("campos-form-nuevo").innerHTML = cols
+        .map((c) => `
+          <div class="form-group">
+            <label for="f-${esc(c)}">${esc(c)}</label>
+            <input type="text" id="f-${esc(c)}" />
           </div>
         `)
         .join("");
-      modalRegistro.classList.add("abierto");
+      formNuevo.dataset.sheet = targetSheet;
+      modalNuevo.classList.add("open");
     };
 
-    document.getElementById("btn-cancelar-registro").onclick = () => {
-      modalRegistro.classList.remove("abierto");
-    };
+    document.getElementById("cancelar-nuevo").onclick = () => modalNuevo.classList.remove("open");
 
-    formRegistro.onsubmit = async (e) => {
+    formNuevo.onsubmit = async (e) => {
       e.preventDefault();
-      const filas = datosPorPestana[pestanaActual] || [];
-      const columnas = obtenerColumnas(pestanaActual, filas);
-      const nuevoRegistro = {};
-
-      columnas.forEach((col) => {
-        const inputEl = document.getElementById(`campo-${col}`);
-        nuevoRegistro[col] = inputEl ? inputEl.value.trim() : "";
+      const targetSheet = formNuevo.dataset.sheet || "Estructura_Comunal";
+      const cols = getColumnas(datosSheets[targetSheet] || []);
+      const nuevo = {};
+      cols.forEach((c) => {
+        const el = document.getElementById("f-" + c);
+        nuevo[c] = el ? el.value.trim() : "";
       });
 
-      if (!Array.isArray(datosPorPestana[pestanaActual])) {
-        datosPorPestana[pestanaActual] = [];
-      }
-      datosPorPestana[pestanaActual].push(nuevoRegistro);
-      actualizarResumenYGraficas();
-      renderTabla();
-      modalRegistro.classList.remove("abierto");
-      formRegistro.reset();
+      if (!Array.isArray(datosSheets[targetSheet])) datosSheets[targetSheet] = [];
+      datosSheets[targetSheet].push(nuevo);
 
-      const scriptUrl = obtenerUrlExec();
-      if (!scriptUrl) {
-        alert("Registro agregado en pantalla. Conecta la URL /exec en Google Sheets para guardarlo en la hoja.");
-        return;
-      }
+      modalNuevo.classList.remove("open");
+      formNuevo.reset();
+      actualizarDashboard();
+      if (pestanaActiva === targetSheet) renderTabla();
 
+      const url = getUrlExec();
+      if (!url) return;
       try {
-        await fetch(scriptUrl, {
+        await fetch(url, {
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "append",
-            sheet: pestanaActual,
-            record: nuevoRegistro
-          })
+          body: JSON.stringify({ action: "append", sheet: targetSheet, record: nuevo })
         });
       } catch (err) {
-        console.error("Error al guardar en Sheets:", err);
+        console.error(err);
       }
     };
 
-    document.getElementById("btn-actualizar").onclick = () => {
-      cargarTodasLasPestanas();
-    };
-
-    document.getElementById("input-buscar").oninput = () => {
-      renderTabla();
-    };
-
-    document.getElementById("filtro-parroquia").onchange = () => {
-      renderTabla();
-    };
-
-    // Inicio
+    // Arranque
     iniciarMapa();
     renderPestanas();
-    actualizarResumenYGraficas();
-    renderTabla();
-    if (obtenerUrlExec()) {
-      cargarTodasLasPestanas();
-    }
+    alternarVista();
+    if (getUrlExec()) sincronizarTodo();
   </script>
 </body>
 </html>
