@@ -684,11 +684,13 @@
     }
 
     function iniciarMapa() {
-      mapa = L.map("mapa-comunas").setView([10.21, -67.32], 12);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: "&copy; OpenStreetMap"
-      }).addTo(mapa);
-      capaPuntos = L.layerGroup().addTo(mapa);
+  mapa = L.map("mapa-comunas").setView([10.21, -67.32], 12);
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+    attribution: "&copy; OpenStreetMap &copy; CARTO",
+    maxZoom: 19
+  }).addTo(mapa);
+  capaPuntos = L.layerGroup().addTo(mapa);
+}
     }
 
     function actualizarDashboard() {
