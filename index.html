@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
   <style>
     :root {
@@ -15,16 +16,16 @@
       --bg-card: #ffffff;
       --red-dark: #7f1d1d;
       --red-main: #b91c1c;
+      --red-hover: #991b1b;
       --red-soft: #fee2e2;
       --text-main: #1f2937;
       --text-muted: #6b7280;
       --wa-green: #15803d;
       --call-blue: #1d4ed8;
+      --edit-amber: #b45309;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -78,6 +79,17 @@
       margin: 2px 0 0 0;
       font-size: 0.78rem;
       color: #fecaca;
+    }
+
+    .btn-logo-galeria {
+      background-color: #ffffff;
+      color: var(--red-dark);
+      border: none;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .toolbar-wrap {
@@ -284,26 +296,101 @@
       display: flex;
       flex-wrap: wrap;
       gap: 4px;
-      min-width: 120px;
+      min-width: 195px;
     }
 
     .act-btn {
       border: none;
       border-radius: 5px;
-      padding: 4px 8px;
-      font-size: 0.74rem;
+      padding: 4px 7px;
+      font-size: 0.72rem;
       font-weight: 700;
       color: #ffffff;
       text-decoration: none;
+      cursor: pointer;
       display: inline-block;
     }
 
-    .act-call {
-      background-color: var(--call-blue);
+    .act-call { background-color: var(--call-blue); }
+    .act-wa { background-color: var(--wa-green); }
+    .act-edit { background-color: var(--edit-amber); }
+    .act-del { background-color: var(--red-main); }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 1000;
     }
 
-    .act-wa {
-      background-color: var(--wa-green);
+    .modal-bg.open { display: flex; }
+
+    .modal-card {
+      background-color: #ffffff;
+      border-radius: 8px;
+      width: 100%;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 16px;
+    }
+
+    .modal-card h3 {
+      margin: 0 0 12px 0;
+      font-size: 1rem;
+      color: var(--red-dark);
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .form-group label {
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .form-group input {
+      padding: 7px 9px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn-cancel {
+      background-color: #e5e7eb;
+      color: #1f2937;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-save {
+      background-color: var(--red-main);
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
     }
   </style>
 </head>
@@ -317,6 +404,10 @@
           <p class="brand-subtitle">Comunas, Consejos Comunales, UBCh, Formación y Producción Campesina</p>
         </div>
       </div>
+      <div>
+        <button type="button" id="btn-cargar-logo" class="btn-logo-galeria">Cargar logo desde galería</button>
+        <input type="file" id="input-logo" accept="image/*" style="display: none;" />
+      </div>
     </div>
   </header>
 
@@ -324,6 +415,10 @@
     <div class="toolbar">
       <span class="pill-status" id="estado-pill">Cargando datos...</span>
       <button type="button" class="pill-btn" id="btn-actualizar">Actualizar</button>
+      <button type="button" class="pill-btn" id="btn-nuevo">+ Nuevo registro</button>
+      <button type="button" class="pill-btn" id="btn-importar-excel">Importar Excel</button>
+      <button type="button" class="pill-btn" id="btn-exportar-xlsx">Exportar .xlsx</button>
+      <input type="file" id="input-excel" accept=".xlsx,.xls,.csv" style="display: none;" />
     </div>
   </div>
 
@@ -414,8 +509,23 @@
     </section>
   </main>
 
+  <!-- Modal Nuevo / Editar Registro -->
+  <div class="modal-bg" id="modal-registro">
+    <div class="modal-card">
+      <h3 id="titulo-modal-registro">Nuevo registro</h3>
+      <form id="form-registro">
+        <div id="campos-form-registro"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" id="cancelar-registro">Cancelar</button>
+          <button type="submit" class="btn-save">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     const URL_SHEETS_PUBLICA = "https://script.google.com/macros/s/AKfycbyqfZPA_MJqRuoqfbJ1sBjDC_RI_89OgrfSPOcfkk2e5sn4dOv-Q7NeAP0CdlqIv9Ux9A/exec";
+    const CLAVE_LOGO = "eir_logo_galeria_v1";
 
     const PESTANAS = [
       { key: "Resumen_y_Mapa", label: "Resumen y Mapa", esResumen: true },
@@ -442,10 +552,33 @@
     let capaPuntos = null;
     let chartParroquias = null;
     let chartRubros = null;
+    let editandoContexto = null; // { sheet, idx } si es edición
 
+    // Logo
+    const btnLogo = document.getElementById("btn-cargar-logo");
+    const inputLogo = document.getElementById("input-logo");
     const imgLogo = document.getElementById("logo-escuela");
+
+    const logoGuardado = localStorage.getItem(CLAVE_LOGO);
+    if (logoGuardado) {
+      imgLogo.src = logoGuardado;
+    }
     imgLogo.addEventListener("error", () => {
-      imgLogo.style.display = "none";
+      if (!logoGuardado) imgLogo.style.display = "none";
+    });
+
+    btnLogo.addEventListener("click", () => inputLogo.click());
+    inputLogo.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const base64 = String(reader.result || "");
+        imgLogo.src = base64;
+        imgLogo.style.display = "block";
+        try { localStorage.setItem(CLAVE_LOGO, base64); } catch (_) {}
+      };
+      reader.readAsDataURL(file);
     });
 
     function norm(v) {
@@ -542,9 +675,7 @@
 
       if (esResumen) {
         actualizarDashboard();
-        if (mapa) {
-          setTimeout(() => mapa.invalidateSize(), 120);
-        }
+        if (mapa) setTimeout(() => mapa.invalidateSize(), 120);
       } else {
         const infoPestana = PESTANAS.find((x) => x.key === pestanaActiva);
         document.getElementById("titulo-pestana-tabla").textContent = infoPestana ? infoPestana.label : pestanaActiva;
@@ -587,9 +718,7 @@
 
       comunas.forEach((f) => {
         const pNombre = resolverParroquia(getCampo(f, ["parroquia", "sector"]));
-        if (!porParroquia[pNombre]) {
-          porParroquia[pNombre] = { comunas: 0, consejos: 0 };
-        }
+        if (!porParroquia[pNombre]) porParroquia[pNombre] = { comunas: 0, consejos: 0 };
         porParroquia[pNombre].comunas += 1;
         const cc = parseInt(getCampo(f, ["consejo", "cc"]), 10);
         if (!Number.isNaN(cc)) porParroquia[pNombre].consejos += cc;
@@ -616,16 +745,8 @@
         data: {
           labels: labelsParr,
           datasets: [
-            {
-              label: "Comunas",
-              data: dataComunas,
-              backgroundColor: "#b91c1c"
-            },
-            {
-              label: "Consejos Comunales",
-              data: dataConsejos,
-              backgroundColor: "#f59e0b"
-            }
+            { label: "Comunas", data: dataComunas, backgroundColor: "#b91c1c" },
+            { label: "Consejos Comunales", data: dataConsejos, backgroundColor: "#f59e0b" }
           ]
         },
         options: {
@@ -637,14 +758,11 @@
 
       const conteoRubros = {};
       productivos.forEach((f) => {
-        const rubro = getCampo(f, ["rubro", "area", "produccion", "actividad"]) || "SIN ESPECIFICAR";
-        const keyRubro = rubro.toUpperCase();
-        conteoRubros[keyRubro] = (conteoRubros[keyRubro] || 0) + 1;
+        const rubro = (getCampo(f, ["rubro", "area", "produccion", "actividad"]) || "SIN ESPECIFICAR").toUpperCase();
+        conteoRubros[rubro] = (conteoRubros[rubro] || 0) + 1;
       });
 
-      const rubrosOrdenados = Object.entries(conteoRubros)
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 12);
+      const rubrosOrdenados = Object.entries(conteoRubros).sort((a, b) => b[1] - a[1]).slice(0, 12);
 
       const ctx2 = document.getElementById("chart-rubros").getContext("2d");
       if (chartRubros) chartRubros.destroy();
@@ -652,11 +770,7 @@
         type: "bar",
         data: {
           labels: rubrosOrdenados.map((x) => x[0]),
-          datasets: [{
-            label: "Voceros",
-            data: rubrosOrdenados.map((x) => x[1]),
-            backgroundColor: "#991b1b"
-          }]
+          datasets: [{ label: "Voceros", data: rubrosOrdenados.map((x) => x[1]), backgroundColor: "#991b1b" }]
         },
         options: {
           indexAxis: "y",
@@ -716,12 +830,14 @@
       const thead = document.getElementById("thead-registros");
       const tbody = document.getElementById("tbody-registros");
 
-      thead.innerHTML = "<tr>" + cols.map((c) => `<th>${esc(c)}</th>`).join("") + "<th>Contacto</th></tr>";
+      thead.innerHTML = "<tr>" + cols.map((c) => `<th>${esc(c)}</th>`).join("") + "<th>Acciones</th></tr>";
 
-      const visibles = filas.filter((fila) => {
-        if (!filtro) return true;
-        return Object.values(fila || {}).some((val) => norm(val).includes(filtro));
-      });
+      const visibles = filas
+        .map((fila, idx) => ({ fila, idx }))
+        .filter(({ fila }) => {
+          if (!filtro) return true;
+          return Object.values(fila || {}).some((val) => norm(val).includes(filtro));
+        });
 
       document.getElementById("total-pestana-texto").textContent = `${visibles.length} registro(s)`;
 
@@ -731,7 +847,7 @@
       }
 
       tbody.innerHTML = "";
-      visibles.forEach((fila) => {
+      visibles.forEach(({ fila, idx }) => {
         const tr = document.createElement("tr");
         cols.forEach((c) => {
           const td = document.createElement("td");
@@ -761,11 +877,21 @@
             aWa.textContent = "WhatsApp";
             box.appendChild(aWa);
           }
-        } else {
-          box.textContent = "Sin teléfono";
-          box.style.color = "#6b7280";
-          box.style.fontSize = "0.75rem";
         }
+
+        const btnEdit = document.createElement("button");
+        btnEdit.type = "button";
+        btnEdit.className = "act-btn act-edit";
+        btnEdit.textContent = "Editar";
+        btnEdit.onclick = () => abrirModalRegistro(pestanaActiva, idx, fila);
+        box.appendChild(btnEdit);
+
+        const btnDel = document.createElement("button");
+        btnDel.type = "button";
+        btnDel.className = "act-btn act-del";
+        btnDel.textContent = "Eliminar";
+        btnDel.onclick = () => eliminarFila(pestanaActiva, idx, fila);
+        box.appendChild(btnDel);
 
         tdAcc.appendChild(box);
         tr.appendChild(tdAcc);
@@ -773,6 +899,151 @@
       });
     }
 
+    async function enviarAccionSheets(payload) {
+      try {
+        await fetch(URL_SHEETS_PUBLICA, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function eliminarFila(sheetName, idx, record) {
+      if (!confirm("¿Deseas eliminar este registro?")) return;
+      if (Array.isArray(datosSheets[sheetName])) {
+        datosSheets[sheetName].splice(idx, 1);
+      }
+      renderTabla();
+      actualizarDashboard();
+      await enviarAccionSheets({ action: "delete", sheet: sheetName, rowNumber: idx + 2, record });
+    }
+
+    // Modal Nuevo / Editar
+    const modalReg = document.getElementById("modal-registro");
+    const formReg = document.getElementById("form-registro");
+
+    function abrirModalRegistro(targetSheet, idx = null, filaExistente = null) {
+      const cols = getColumnas(datosSheets[targetSheet] || []);
+      editandoContexto = (idx !== null && filaExistente) ? { sheet: targetSheet, idx } : null;
+
+      document.getElementById("titulo-modal-registro").textContent =
+        (editandoContexto ? "Editar registro — " : "Nuevo registro — ") + targetSheet;
+
+      document.getElementById("campos-form-registro").innerHTML = cols
+        .map((c) => {
+          const val = filaExistente ? (filaExistente[c] ?? "") : "";
+          return `
+            <div class="form-group">
+              <label for="f-${esc(c)}">${esc(c)}</label>
+              <input type="text" id="f-${esc(c)}" value="${esc(val)}" />
+            </div>
+          `;
+        })
+        .join("");
+
+      formReg.dataset.sheet = targetSheet;
+      modalReg.classList.add("open");
+    }
+
+    document.getElementById("btn-nuevo").onclick = () => {
+      const targetSheet = pestanaActiva === "Resumen_y_Mapa" ? "Estructura_Comunal" : pestanaActiva;
+      abrirModalRegistro(targetSheet, null, null);
+    };
+
+    document.getElementById("cancelar-registro").onclick = () => {
+      modalReg.classList.remove("open");
+      editandoContexto = null;
+    };
+
+    formReg.onsubmit = async (e) => {
+      e.preventDefault();
+      const targetSheet = formReg.dataset.sheet || "Estructura_Comunal";
+      const cols = getColumnas(datosSheets[targetSheet] || []);
+      const registro = {};
+      cols.forEach((c) => {
+        const el = document.getElementById("f-" + c);
+        registro[c] = el ? el.value.trim() : "";
+      });
+
+      if (!Array.isArray(datosSheets[targetSheet])) datosSheets[targetSheet] = [];
+
+      if (editandoContexto) {
+        datosSheets[editandoContexto.sheet][editandoContexto.idx] = registro;
+        modalReg.classList.remove("open");
+        actualizarDashboard();
+        if (pestanaActiva === editandoContexto.sheet) renderTabla();
+        await enviarAccionSheets({
+          action: "update",
+          sheet: editandoContexto.sheet,
+          rowNumber: editandoContexto.idx + 2,
+          record: registro
+        });
+        editandoContexto = null;
+      } else {
+        datosSheets[targetSheet].push(registro);
+        modalReg.classList.remove("open");
+        formReg.reset();
+        actualizarDashboard();
+        if (pestanaActiva === targetSheet) renderTabla();
+        await enviarAccionSheets({
+          action: "append",
+          sheet: targetSheet,
+          record: registro
+        });
+      }
+    };
+
+    // Exportar .xlsx
+    document.getElementById("btn-exportar-xlsx").onclick = () => {
+      if (typeof XLSX === "undefined") return;
+      const wb = XLSX.utils.book_new();
+      PESTANAS.filter((p) => !p.esResumen).forEach((p) => {
+        const filas = Array.isArray(datosSheets[p.key]) ? datosSheets[p.key] : [];
+        const ws = XLSX.utils.json_to_sheet(filas);
+        XLSX.utils.book_append_sheet(wb, ws, p.key.slice(0, 31));
+      });
+      XLSX.writeFile(wb, "Escuela_Agroecologica_Indio_Rangel.xlsx");
+    };
+
+    // Importar Excel (.xlsx / .csv)
+    const inputExcel = document.getElementById("input-excel");
+    document.getElementById("btn-importar-excel").onclick = () => inputExcel.click();
+
+    inputExcel.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file || typeof XLSX === "undefined") return;
+
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        const data = new Uint8Array(ev.target.result);
+        const wb = XLSX.read(data, { type: "array" });
+        const targetSheet = pestanaActiva === "Resumen_y_Mapa" ? "Estructura_Comunal" : pestanaActiva;
+        const primeraHoja = wb.SheetNames[0];
+        if (!primeraHoja) return;
+
+        const filasImportadas = XLSX.utils.sheet_to_json(wb.Sheets[primeraHoja], { defval: "" });
+        if (!Array.isArray(filasImportadas) || filasImportadas.length === 0) return;
+
+        if (!Array.isArray(datosSheets[targetSheet])) datosSheets[targetSheet] = [];
+        datosSheets[targetSheet].push(...filasImportadas);
+
+        actualizarDashboard();
+        if (pestanaActiva === targetSheet) renderTabla();
+
+        for (const fila of filasImportadas) {
+          await enviarAccionSheets({ action: "append", sheet: targetSheet, record: fila });
+        }
+        inputExcel.value = "";
+        alert(`Se importaron ${filasImportadas.length} registro(s) en ${targetSheet}.`);
+      };
+      reader.readAsArrayBuffer(file);
+    });
+
+    // Carga desde Google Sheets
     function setEstado(texto, ok = false) {
       const pill = document.getElementById("estado-pill");
       pill.textContent = texto;
@@ -820,4 +1091,4 @@
     sincronizarTodo();
   </script>
 </body>
-</html
+</html>
