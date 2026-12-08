@@ -682,11 +682,11 @@
         renderTabla();
       }
     }
-    
-      function iniciarMapa() {
+  
+ function iniciarMapa() {
   mapa = L.map("mapa-comunas").setView([10.21, -67.32], 12);
-  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
-    attribution: "Tiles &copy; Esri",
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+    attribution: "&copy; OpenStreetMap &copy; CARTO",
     maxZoom: 19
   }).addTo(mapa);
   capaPuntos = L.layerGroup().addTo(mapa);
