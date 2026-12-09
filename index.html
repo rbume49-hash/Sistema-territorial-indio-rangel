@@ -253,7 +253,7 @@
 
     #mapa-comunas {
       width: 100%;
-      height: 270px;
+      height: 280px;
       border-radius: 6px;
       border: 1px solid #e5e7eb;
       z-index: 1;
@@ -298,6 +298,24 @@
       font-weight: 700;
     }
 
+    .person-chip {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      padding: 4px 7px;
+      margin: 2px 4px 2px 0;
+      font-size: 0.78rem;
+    }
+
+    .person-phone {
+      font-weight: 700;
+      color: var(--red-dark);
+    }
+
     .row-actions {
       display: flex;
       flex-wrap: wrap;
@@ -339,7 +357,7 @@
       background-color: #ffffff;
       border-radius: 8px;
       width: 100%;
-      max-width: 460px;
+      max-width: 480px;
       max-height: 90vh;
       overflow-y: auto;
       padding: 16px;
@@ -363,11 +381,12 @@
       font-weight: 600;
     }
 
-    .form-group input {
+    .form-group input, .form-group select {
       padding: 7px 9px;
       border: 1px solid #d1d5db;
       border-radius: 6px;
       font-size: 0.85rem;
+      background: #ffffff;
     }
 
     .modal-footer {
@@ -407,7 +426,7 @@
         <img id="logo-escuela" src="logo.png" alt="Logo Escuela Agroecológica Indio Rangel" class="brand-logo" />
         <div>
           <h1 class="brand-title">Escuela Agroecológica Indio Rangel</h1>
-          <p class="brand-subtitle">Comunas, Consejos Comunales, UBCh, Formación y Producción Campesina</p>
+          <p class="brand-subtitle">Comunas, Consejos Comunales, UBCh, Formación y Producción Campesina · Estado Aragua</p>
         </div>
       </div>
       <div>
@@ -420,6 +439,9 @@
   <div class="toolbar-wrap">
     <div class="toolbar">
       <span class="pill-status" id="estado-pill">Cargando datos...</span>
+      <select id="select-municipio-global" class="parroquia-select" aria-label="Seleccionar municipio del estado Aragua" style="font-weight:700;">
+        <option value="Todos">Todos los municipios (18)</option>
+      </select>
       <button type="button" class="pill-btn" id="btn-actualizar">Actualizar</button>
       <button type="button" class="pill-btn" id="btn-nuevo">+ Nuevo registro</button>
       <button type="button" class="pill-btn" id="btn-importar-excel">Importar Excel</button>
@@ -436,7 +458,7 @@
         <div class="kpi-card">
           <div class="kpi-label">COMUNAS REGISTRADAS</div>
           <div class="kpi-num" id="kpi-comunas">0</div>
-          <div class="kpi-sub">Municipio José Félix Ribas</div>
+          <div class="kpi-sub" id="kpi-comunas-sub">Estado Aragua (18 municipios)</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">CONSEJOS COMUNALES</div>
@@ -468,7 +490,7 @@
       <div class="charts-grid">
         <div class="card-box" style="margin-bottom: 0;">
           <div class="card-header-flex">
-            <h2 class="card-title">Comunas y Consejos Comunales por Parroquia</h2>
+            <h2 class="card-title" id="titulo-chart-territorial">Comunas y Consejos Comunales por Municipio / Parroquia</h2>
           </div>
           <div class="chart-wrap">
             <canvas id="chart-parroquias"></canvas>
@@ -489,23 +511,47 @@
 
       <div class="card-box">
         <div class="card-header-flex">
-          <h2 class="card-title">Mapa Territorial de Comunas</h2>
-          <select id="select-parroquia-mapa" class="parroquia-select" aria-label="Seleccionar parroquia en el mapa">
-            <option value="">Todas las parroquias</option>
+          <h2 class="card-title">Mapa Territorial de Comunas y Municipios</h2>
+          <select id="select-parroquia-mapa" class="parroquia-select" aria-label="Seleccionar parroquia o municipio en el mapa">
+            <option value="">Todas las parroquias / municipios</option>
           </select>
         </div>
-       <div id="mapa-comunas">
-  <iframe
-    id="iframe-mapa-google"
-    src="https://www.google.com/maps?q=La+Victoria,+Aragua,+Venezuela&z=12&output=embed"
-    width="100%"
-    height="280"
-    style="border:0; border-radius:8px; display:block;"
-    loading="lazy"
-    referrerpolicy="no-referrer-when-downgrade"
-    title="Mapa Territorial de Comunas">
-  </iframe>
-</div>
+        <div id="mapa-comunas">
+          <iframe
+            id="iframe-mapa-google"
+            src="https://www.google.com/maps?q=Aragua,+Venezuela&z=9&output=embed"
+            width="100%"
+            height="280"
+            style="border:0; border-radius:8px; display:block;"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            title="Mapa Territorial de Comunas">
+          </iframe>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <div class="card-header-flex">
+          <h2 class="card-title">Consolidado Municipal — Estado Aragua (Actualización Automática)</h2>
+          <span id="resumen-consolidado-texto" style="font-size: 0.8rem; color: var(--text-muted);">18 municipios</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Municipio</th>
+                <th>Comunas</th>
+                <th>Consejos Comunales</th>
+                <th>Formadores</th>
+                <th>Estructuras UBCh</th>
+                <th>Productivos / Campesinos</th>
+                <th>Total Registros</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-consolidado-municipal"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
     <section id="vista-tabla" class="card-box" style="display: none;">
@@ -514,7 +560,7 @@
         <span id="total-pestana-texto" style="font-size: 0.8rem; color: var(--text-muted);">0 registros</span>
       </div>
       <div class="table-toolbar">
-        <input type="text" id="buscar-tabla" placeholder="Buscar por nombre, parroquia, comuna, teléfono..." />
+        <input type="text" id="buscar-tabla" placeholder="Buscar por nombre, municipio, parroquia, comuna, teléfono..." />
       </div>
       <div class="table-scroll">
         <table>
@@ -543,6 +589,27 @@
     const URL_SHEETS_PUBLICA = "https://script.google.com/macros/s/AKfycbyqfZPA_MJqRuoqfbJ1sBjDC_RI_89OgrfSPOcfkk2e5sn4dOv-Q7NeAP0CdlqIv9Ux9A/exec";
     const CLAVE_LOGO = "eir_logo_galeria_v1";
 
+    const MUNICIPIOS_ARAGUA = [
+      { nombre: "Bolívar", coords: [10.2117, -67.4728], query: "San Mateo, Aragua, Venezuela" },
+      { nombre: "Camatagua", coords: [9.7917, -66.9069], query: "Camatagua, Aragua, Venezuela" },
+      { nombre: "Francisco Linares Alcántara", coords: [10.2056, -67.5519], query: "Santa Rita, Aragua, Venezuela" },
+      { nombre: "Girardot", coords: [10.2469, -67.5958], query: "Maracay, Aragua, Venezuela" },
+      { nombre: "José Ángel Lamas", coords: [10.1753, -67.5347], query: "Santa Cruz de Aragua, Venezuela" },
+      { nombre: "José Félix Ribas", coords: [10.2186, -67.3311], query: "La Victoria, Aragua, Venezuela" },
+      { nombre: "José Rafael Revenga", coords: [10.2547, -67.2692], query: "El Consejo, Aragua, Venezuela" },
+      { nombre: "Libertador", coords: [10.1653, -67.5625], query: "Palo Negro, Aragua, Venezuela" },
+      { nombre: "Mario Briceño Iragorry", coords: [10.3044, -67.6308], query: "El Limon, Aragua, Venezuela" },
+      { nombre: "Ocumare de la Costa de Oro", coords: [10.4594, -67.7722], query: "Ocumare de la Costa, Aragua, Venezuela" },
+      { nombre: "San Casimiro", coords: [10.0019, -67.0158], query: "San Casimiro, Aragua, Venezuela" },
+      { nombre: "San Sebastián", coords: [9.9469, -67.1772], query: "San Sebastian de los Reyes, Aragua, Venezuela" },
+      { nombre: "Santiago Mariño", coords: [10.2286, -67.4733], query: "Turmero, Aragua, Venezuela" },
+      { nombre: "Santos Michelena", coords: [10.2661, -67.1742], query: "Las Tejerias, Aragua, Venezuela" },
+      { nombre: "Sucre", coords: [10.1764, -67.4542], query: "Cagua, Aragua, Venezuela" },
+      { nombre: "Tovar", coords: [10.4083, -67.2897], query: "Colonia Tovar, Aragua, Venezuela" },
+      { nombre: "Urdaneta", coords: [9.5758, -66.9686], query: "Barbacoas, Aragua, Venezuela" },
+      { nombre: "Zamora", coords: [10.0389, -67.4894], query: "Villa de Cura, Aragua, Venezuela" }
+    ];
+
     const PESTANAS = [
       { key: "Resumen_y_Mapa", label: "Resumen y Mapa", esResumen: true },
       { key: "Estructura_Comunal", label: "Comunas" },
@@ -562,13 +629,14 @@
     ];
 
     let pestanaActiva = "Resumen_y_Mapa";
+    let municipioSeleccionado = "Todos";
     let parroquiaMapaSeleccionada = "";
     let datosSheets = {};
     let mapa = null;
     let capaPuntos = null;
     let chartParroquias = null;
     let chartRubros = null;
-    let editandoContexto = null; // { sheet, idx } si es edición
+    let editandoContexto = null;
 
     // Logo
     const btnLogo = document.getElementById("btn-cargar-logo");
@@ -624,6 +692,20 @@
       return "";
     }
 
+    function resolverMunicipio(fila) {
+      const raw = getCampo(fila, ["municipio", "mun"]);
+      if (!raw) return "José Félix Ribas";
+      const n = norm(raw);
+      const found = MUNICIPIOS_ARAGUA.find((m) => norm(m.nombre) === n || norm(m.nombre).includes(n) || n.includes(norm(m.nombre)));
+      return found ? found.nombre : raw;
+    }
+
+    function filtrarListaPorMunicipio(filas) {
+      if (!Array.isArray(filas)) return [];
+      if (!municipioSeleccionado || municipioSeleccionado === "Todos") return filas;
+      return filas.filter((f) => norm(resolverMunicipio(f)) === norm(municipioSeleccionado));
+    }
+
     function getTelefono(fila) {
       const directo = getCampo(fila, ["tel", "cel", "whatsapp", "contacto", "fono"]);
       if (directo) {
@@ -654,14 +736,32 @@
       return raw || "Sin parroquia";
     }
 
-    function resolverCoords(nombreParroquia, idx = 0) {
-      const n = norm(nombreParroquia);
+    function resolverCoords(nombreUbicacion, idx = 0) {
+      const n = norm(nombreUbicacion);
       for (const p of PARROQUIAS_RIBAS) {
         if (norm(p.nombre) === n || p.alias.some((a) => n.includes(a) || a.includes(n))) {
           return p.coords;
         }
       }
+      for (const m of MUNICIPIOS_ARAGUA) {
+        if (norm(m.nombre) === n) {
+          return m.coords;
+        }
+      }
       return [10.2278 + idx * 0.003, -67.3314 + idx * 0.003];
+    }
+
+    function poblarSelectorMunicipios() {
+      const selGlobal = document.getElementById("select-municipio-global");
+      if (!selGlobal) return;
+      selGlobal.innerHTML = '<option value="Todos">Todos los municipios (18)</option>';
+      MUNICIPIOS_ARAGUA.forEach((m) => {
+        const opt = document.createElement("option");
+        opt.value = m.nombre;
+        opt.textContent = m.nombre;
+        selGlobal.appendChild(opt);
+      });
+      selGlobal.value = municipioSeleccionado;
     }
 
     function renderPestanas() {
@@ -698,26 +798,89 @@
         renderTabla();
       }
     }
-  
- function iniciarMapa() {
-  actualizarMapaGoogle("");
-}
 
-function actualizarMapaGoogle(parroquia) {
-  const iframe = document.getElementById("iframe-mapa-google");
-  if (!iframe) return;
-  const destino = parroquia && parroquia !== "Todas"
-    ? `${parroquia}, La Victoria, Aragua, Venezuela`
-    : "Municipio Jose Felix Ribas, La Victoria, Aragua, Venezuela";
-  iframe.src = `https://www.google.com/maps?q=${encodeURIComponent(destino)}&z=13&output=embed`;
+    function iniciarMapa() {
+      actualizarMapaGoogle("");
+    }
+
+    function actualizarMapaGoogle(seleccion) {
+      const iframe = document.getElementById("iframe-mapa-google");
+      if (!iframe) return;
+      let destino = "Estado Aragua, Venezuela";
+      if (seleccion && seleccion !== "Todos") {
+        const munObj = MUNICIPIOS_ARAGUA.find((m) => m.nombre === seleccion);
+        destino = munObj ? munObj.query : `${seleccion}, Aragua, Venezuela`;
+      } else if (municipioSeleccionado && municipioSeleccionado !== "Todos") {
+        const munObj = MUNICIPIOS_ARAGUA.find((m) => m.nombre === municipioSeleccionado);
+        destino = munObj ? munObj.query : `${municipioSeleccionado}, Aragua, Venezuela`;
+      }
+      iframe.src = `https://www.google.com/maps?q=${encodeURIComponent(destino)}&z=11&output=embed`;
+    }
+
+    function renderizarConsolidadoMunicipal() {
+      const tbody = document.getElementById("tbody-consolidado-municipal");
+      if (!tbody) return;
+
+      const comunasAll = datosSheets["Estructura_Comunal"] || [];
+      const formadoresAll = datosSheets["Formadores_Comunales"] || [];
+      const ubchAll = datosSheets["Estructura_UBCh"] || [];
+      const productivosAll = datosSheets["Productivo_y_Campesino"] || [];
+
+      let totCom = 0, totCC = 0, totForm = 0, totUbch = 0, totProd = 0, totGen = 0;
+
+      tbody.innerHTML = MUNICIPIOS_ARAGUA.map((m) => {
+        const mNorm = norm(m.nombre);
+        const cList = comunasAll.filter((r) => norm(resolverMunicipio(r)) === mNorm);
+        const ccSum = cList.reduce((acc, r) => acc + (parseInt(getCampo(r, ["consejo", "cc"]), 10) || 0), 0);
+        const fCount = formadoresAll.filter((r) => norm(resolverMunicipio(r)) === mNorm).length;
+        const uCount = ubchAll.filter((r) => norm(resolverMunicipio(r)) === mNorm).length;
+        const pCount = productivosAll.filter((r) => norm(resolverMunicipio(r)) === mNorm).length;
+        const subTotal = cList.length + fCount + uCount + pCount;
+
+        totCom += cList.length;
+        totCC += ccSum;
+        totForm += fCount;
+        totUbch += uCount;
+        totProd += pCount;
+        totGen += subTotal;
+
+        const isSelected = municipioSeleccionado === m.nombre;
+        return `
+          <tr style="${isSelected ? "background:#fef2f2;font-weight:600;" : ""}">
+            <td>${esc(m.nombre)}</td>
+            <td>${cList.length}</td>
+            <td>${ccSum}</td>
+            <td>${fCount}</td>
+            <td>${uCount}</td>
+            <td>${pCount}</td>
+            <td>${subTotal}</td>
+          </tr>
+        `;
+      }).join("") + `
+        <tr style="background:#fee2e2;font-weight:700;color:#7f1d1d;">
+          <td>TOTAL ESTADO ARAGUA (18 MUNICIPIOS)</td>
+          <td>${totCom}</td>
+          <td>${totCC}</td>
+          <td>${totForm}</td>
+          <td>${totUbch}</td>
+          <td>${totProd}</td>
+          <td>${totGen}</td>
+        </tr>
+      `;
     }
 
     function actualizarDashboard() {
-      const comunas = datosSheets["Estructura_Comunal"] || [];
-      const formadores = datosSheets["Formadores_Comunales"] || [];
-      const ubch = datosSheets["Estructura_UBCh"] || [];
-      const productivos = datosSheets["Productivo_y_Campesino"] || [];
-      const formacion = datosSheets["Formacion_EIR"] || [];
+      const comunasAll = datosSheets["Estructura_Comunal"] || [];
+      const formadoresAll = datosSheets["Formadores_Comunales"] || [];
+      const ubchAll = datosSheets["Estructura_UBCh"] || [];
+      const productivosAll = datosSheets["Productivo_y_Campesino"] || [];
+      const formacionAll = datosSheets["Formacion_EIR"] || [];
+
+      const comunas = filtrarListaPorMunicipio(comunasAll);
+      const formadores = filtrarListaPorMunicipio(formadoresAll);
+      const ubch = filtrarListaPorMunicipio(ubchAll);
+      const productivos = filtrarListaPorMunicipio(productivosAll);
+      const formacion = formacionAll;
 
       let totalConsejos = 0;
       comunas.forEach((f) => {
@@ -726,37 +889,61 @@ function actualizarMapaGoogle(parroquia) {
       });
 
       document.getElementById("kpi-comunas").textContent = comunas.length;
+      document.getElementById("kpi-comunas-sub").textContent =
+        municipioSeleccionado === "Todos" ? "Estado Aragua (18 municipios)" : `Municipio ${municipioSeleccionado}`;
       document.getElementById("kpi-consejos").textContent = totalConsejos;
       document.getElementById("kpi-formadores").textContent = formadores.length;
       document.getElementById("kpi-ubch").textContent = ubch.length;
       document.getElementById("kpi-productivos").textContent = productivos.length;
       document.getElementById("kpi-formacion").textContent = formacion.length;
 
-      const porParroquia = {};
-      PARROQUIAS_RIBAS.forEach((p) => {
-        porParroquia[p.nombre] = { comunas: 0, consejos: 0 };
-      });
-
-      comunas.forEach((f) => {
-        const pNombre = resolverParroquia(getCampo(f, ["parroquia", "sector"]));
-        if (!porParroquia[pNombre]) porParroquia[pNombre] = { comunas: 0, consejos: 0 };
-        porParroquia[pNombre].comunas += 1;
-        const cc = parseInt(getCampo(f, ["consejo", "cc"]), 10);
-        if (!Number.isNaN(cc)) porParroquia[pNombre].consejos += cc;
-      });
-
-      const labelsParr = Object.keys(porParroquia);
-      const dataComunas = labelsParr.map((k) => porParroquia[k].comunas);
-      const dataConsejos = labelsParr.map((k) => porParroquia[k].consejos);
-
       const selMapa = document.getElementById("select-parroquia-mapa");
-      selMapa.innerHTML = '<option value="">Todas las parroquias</option>';
-      labelsParr.forEach((nombre) => {
-        const opt = document.createElement("option");
-        opt.value = nombre;
-        opt.textContent = nombre;
-        selMapa.appendChild(opt);
-      });
+      selMapa.innerHTML = '<option value="">Todas las parroquias / municipios</option>';
+
+      let labelsTerritorio = [];
+      let dataComunas = [];
+      let dataConsejos = [];
+
+      if (municipioSeleccionado === "Todos") {
+        document.getElementById("titulo-chart-territorial").textContent = "Comunas y Consejos Comunales por Municipio (Aragua)";
+        MUNICIPIOS_ARAGUA.forEach((m) => {
+          const mNorm = norm(m.nombre);
+          const cRows = comunasAll.filter((r) => norm(resolverMunicipio(r)) === mNorm);
+          const ccSum = cRows.reduce((acc, r) => acc + (parseInt(getCampo(r, ["consejo", "cc"]), 10) || 0), 0);
+          labelsTerritorio.push(m.nombre);
+          dataComunas.push(cRows.length);
+          dataConsejos.push(ccSum);
+
+          const opt = document.createElement("option");
+          opt.value = m.nombre;
+          opt.textContent = `Municipio ${m.nombre}`;
+          selMapa.appendChild(opt);
+        });
+      } else {
+        document.getElementById("titulo-chart-territorial").textContent = `Comunas y Consejos Comunales — ${municipioSeleccionado}`;
+        const porParroquia = {};
+        if (norm(municipioSeleccionado) === norm("José Félix Ribas")) {
+          PARROQUIAS_RIBAS.forEach((p) => { porParroquia[p.nombre] = { comunas: 0, consejos: 0 }; });
+        }
+        comunas.forEach((f) => {
+          const pNombre = resolverParroquia(getCampo(f, ["parroquia", "sector"]));
+          if (!porParroquia[pNombre]) porParroquia[pNombre] = { comunas: 0, consejos: 0 };
+          porParroquia[pNombre].comunas += 1;
+          const cc = parseInt(getCampo(f, ["consejo", "cc"]), 10);
+          if (!Number.isNaN(cc)) porParroquia[pNombre].consejos += cc;
+        });
+
+        labelsTerritorio = Object.keys(porParroquia);
+        dataComunas = labelsTerritorio.map((k) => porParroquia[k].comunas);
+        dataConsejos = labelsTerritorio.map((k) => porParroquia[k].consejos);
+
+        labelsTerritorio.forEach((nombre) => {
+          const opt = document.createElement("option");
+          opt.value = nombre;
+          opt.textContent = nombre;
+          selMapa.appendChild(opt);
+        });
+      }
       selMapa.value = parroquiaMapaSeleccionada;
 
       const ctx1 = document.getElementById("chart-parroquias").getContext("2d");
@@ -764,7 +951,7 @@ function actualizarMapaGoogle(parroquia) {
       chartParroquias = new Chart(ctx1, {
         type: "bar",
         data: {
-          labels: labelsParr,
+          labels: labelsTerritorio,
           datasets: [
             { label: "Comunas", data: dataComunas, backgroundColor: "#b91c1c" },
             { label: "Consejos Comunales", data: dataConsejos, backgroundColor: "#f59e0b" }
@@ -802,51 +989,44 @@ function actualizarMapaGoogle(parroquia) {
         }
       });
 
-      if (mapa && capaPuntos) {
-        capaPuntos.clearLayers();
-        const listaMapa = parroquiaMapaSeleccionada ? [parroquiaMapaSeleccionada] : labelsParr;
-
-        listaMapa.forEach((nombreP, idx) => {
-          const coords = resolverCoords(nombreP, idx);
-          const info = porParroquia[nombreP] || { comunas: 0, consejos: 0 };
-          const marcada = Boolean(parroquiaMapaSeleccionada) && parroquiaMapaSeleccionada === nombreP;
-
-          L.circleMarker(coords, {
-            radius: marcada ? 16 : Math.min(14, 7 + info.comunas),
-            fillColor: marcada ? "#dc2626" : "#991b1b",
-            color: marcada ? "#fef08a" : "#ffffff",
-            weight: marcada ? 3 : 2,
-            fillOpacity: 0.88
-          })
-            .bindPopup(`<strong>${esc(nombreP)}</strong><br>Comunas: ${info.comunas}<br>Consejos Comunales: ${info.consejos}`)
-            .addTo(capaPuntos);
-
-          if (marcada) {
-            L.marker(coords)
-              .bindPopup(`<strong>Marcada:</strong> ${esc(nombreP)}<br>Comunas: ${info.comunas}`)
-              .addTo(capaPuntos)
-              .openPopup();
-            mapa.setView(coords, 13);
-          }
-        });
-
-        if (!parroquiaMapaSeleccionada) {
-          mapa.setView([10.21, -67.32], 12);
-        }
-      }
+      renderizarConsolidadoMunicipal();
+      actualizarMapaGoogle(parroquiaMapaSeleccionada);
     }
 
     function getColumnas(filas) {
       if (Array.isArray(filas) && filas.length > 0) {
         return Object.keys(filas[0]);
       }
-      return ["Nombre", "Parroquia", "Comuna", "Telefono", "Observacion"];
+      return ["Municipio", "Nombre", "Parroquia", "Comuna", "Telefono", "Observacion"];
+    }
+
+    function formatearCeldaIndividual(colName, valor) {
+      const txt = String(valor ?? "").trim();
+      const cn = norm(colName);
+      if (!txt) return "";
+      if ((cn.includes("formador") || cn.includes("productivo") || cn.includes("campesino") || cn.includes("vocero")) && (txt.includes(",") || txt.includes("/") || txt.includes(";"))) {
+        const partes = txt.split(/[,;/]+/).map((s) => s.trim()).filter(Boolean);
+        if (partes.length > 1) {
+          return partes.map((p) => {
+            const telMatch = p.match(/(?:\+?58|0)?4(?:12|14|16|24|26)[\d-]{7,10}/);
+            if (telMatch) {
+              const soloNombre = p.replace(telMatch[0], "").replace(/[-()]+$/g, "").trim();
+              return `<span class="person-chip"><span>${esc(soloNombre || "Integrante")}</span><span class="person-phone">${esc(telMatch[0])}</span></span>`;
+            }
+            return `<span class="person-chip">${esc(p)}</span>`;
+          }).join("");
+        }
+      }
+      return esc(txt);
     }
 
     function renderTabla() {
       const filtro = norm(document.getElementById("buscar-tabla").value);
-      const filas = Array.isArray(datosSheets[pestanaActiva]) ? datosSheets[pestanaActiva] : [];
-      const cols = getColumnas(filas);
+      const filasBase = Array.isArray(datosSheets[pestanaActiva]) ? datosSheets[pestanaActiva] : [];
+      const filas = (pestanaActiva === "Formacion_EIR" || pestanaActiva === "Referencia_Agroproductiva")
+        ? filasBase
+        : filtrarListaPorMunicipio(filasBase);
+      const cols = getColumnas(filasBase);
 
       const thead = document.getElementById("thead-registros");
       const tbody = document.getElementById("tbody-registros");
@@ -854,7 +1034,7 @@ function actualizarMapaGoogle(parroquia) {
       thead.innerHTML = "<tr>" + cols.map((c) => `<th>${esc(c)}</th>`).join("") + "<th>Acciones</th></tr>";
 
       const visibles = filas
-        .map((fila, idx) => ({ fila, idx }))
+        .map((fila) => ({ fila, idx: filasBase.indexOf(fila) }))
         .filter(({ fila }) => {
           if (!filtro) return true;
           return Object.values(fila || {}).some((val) => norm(val).includes(filtro));
@@ -872,7 +1052,7 @@ function actualizarMapaGoogle(parroquia) {
         const tr = document.createElement("tr");
         cols.forEach((c) => {
           const td = document.createElement("td");
-          td.textContent = fila[c] ?? "";
+          td.innerHTML = formatearCeldaIndividual(c, fila[c] ?? "");
           tr.appendChild(td);
         });
 
@@ -954,9 +1134,37 @@ function actualizarMapaGoogle(parroquia) {
       document.getElementById("titulo-modal-registro").textContent =
         (editandoContexto ? "Editar registro — " : "Nuevo registro — ") + targetSheet;
 
-      document.getElementById("campos-form-registro").innerHTML = cols
+      const tieneColMun = cols.some((c) => norm(c).includes("municipio"));
+      let htmlCampos = "";
+
+      if (!tieneColMun && targetSheet !== "Formacion_EIR" && targetSheet !== "Referencia_Agroproductiva") {
+        const munVal = filaExistente ? resolverMunicipio(filaExistente) : (municipioSeleccionado !== "Todos" ? municipioSeleccionado : "José Félix Ribas");
+        htmlCampos += `
+          <div class="form-group">
+            <label for="f-Municipio">Municipio</label>
+            <select id="f-Municipio">
+              ${MUNICIPIOS_ARAGUA.map((m) => `<option value="${esc(m.nombre)}" ${m.nombre === munVal ? "selected" : ""}>${esc(m.nombre)}</option>`).join("")}
+            </select>
+          </div>
+        `;
+      }
+
+      htmlCampos += cols
         .map((c) => {
-          const val = filaExistente ? (filaExistente[c] ?? "") : "";
+          let val = filaExistente ? (filaExistente[c] ?? "") : "";
+          if (!filaExistente && norm(c).includes("municipio") && municipioSeleccionado !== "Todos") {
+            val = municipioSeleccionado;
+          }
+          if (norm(c).includes("municipio")) {
+            return `
+              <div class="form-group">
+                <label for="f-${esc(c)}">${esc(c)}</label>
+                <select id="f-${esc(c)}">
+                  ${MUNICIPIOS_ARAGUA.map((m) => `<option value="${esc(m.nombre)}" ${m.nombre === val ? "selected" : ""}>${esc(m.nombre)}</option>`).join("")}
+                </select>
+              </div>
+            `;
+          }
           return `
             <div class="form-group">
               <label for="f-${esc(c)}">${esc(c)}</label>
@@ -966,6 +1174,7 @@ function actualizarMapaGoogle(parroquia) {
         })
         .join("");
 
+      document.getElementById("campos-form-registro").innerHTML = htmlCampos;
       formReg.dataset.sheet = targetSheet;
       modalReg.classList.add("open");
     }
@@ -989,6 +1198,10 @@ function actualizarMapaGoogle(parroquia) {
         const el = document.getElementById("f-" + c);
         registro[c] = el ? el.value.trim() : "";
       });
+      const extraMun = document.getElementById("f-Municipio");
+      if (extraMun && !registro.Municipio) {
+        registro.Municipio = extraMun.value;
+      }
 
       if (!Array.isArray(datosSheets[targetSheet])) datosSheets[targetSheet] = [];
 
@@ -1027,7 +1240,7 @@ function actualizarMapaGoogle(parroquia) {
         const ws = XLSX.utils.json_to_sheet(filas);
         XLSX.utils.book_append_sheet(wb, ws, p.key.slice(0, 31));
       });
-      XLSX.writeFile(wb, "Escuela_Agroecologica_Indio_Rangel.xlsx");
+      XLSX.writeFile(wb, "Escuela_Agroecologica_Indio_Rangel_Aragua.xlsx");
     };
 
     // Importar Excel (.xlsx / .csv)
@@ -1098,6 +1311,13 @@ function actualizarMapaGoogle(parroquia) {
       if (pestanaActiva !== "Resumen_y_Mapa") renderTabla();
     }
 
+    document.getElementById("select-municipio-global").onchange = (e) => {
+      municipioSeleccionado = e.target.value || "Todos";
+      parroquiaMapaSeleccionada = "";
+      actualizarDashboard();
+      if (pestanaActiva !== "Resumen_y_Mapa") renderTabla();
+    };
+
     document.getElementById("select-parroquia-mapa").onchange = (e) => {
       parroquiaMapaSeleccionada = e.target.value || "";
       actualizarDashboard();
@@ -1106,6 +1326,7 @@ function actualizarMapaGoogle(parroquia) {
     document.getElementById("buscar-tabla").oninput = () => renderTabla();
     document.getElementById("btn-actualizar").onclick = () => sincronizarTodo();
 
+    poblarSelectorMunicipios();
     iniciarMapa();
     renderPestanas();
     alternarVista();
