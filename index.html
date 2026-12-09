@@ -4,10 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Escuela Agroecológica Indio Rangel</title>
-  
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sistema Territorial Indio Rangel</title>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#111111">
 
@@ -586,7 +582,7 @@
   </div>
 
   <script>
-    const URL_SHEETS_PUBLICA = "https://script.google.com/macros/s/AKfycbyqfZPA_MJqRuoqfbJ1sBjDC_RI_89OgrfSPOcfkk2e5sn4dOv-Q7NeAP0CdlqIv9Ux9A/exec";
+    const URL_SHEETS_PUBLICA = "https://script.google.com/macros/s/AKfycbxZNrxe1nEHaL9kyA_AxvCyWaYdqo149t2dnTJsdvp3v9psjWtNM4X5SpOL5_1ughM5/exec";
     const CLAVE_LOGO = "eir_logo_galeria_v1";
 
     const MUNICIPIOS_ARAGUA = [
@@ -620,6 +616,22 @@
       { key: "Referencia_Agroproductiva", label: "Referencia Agroproductiva" }
     ];
 
+    const MAPA_CLAVES_SCRIPT = {
+      Estructura_Comunal: "comunas",
+      Formadores_Comunales: "formadores",
+      Estructura_UBCh: "ubch",
+      Productivo_y_Campesino: "productivos",
+      Formacion_EIR: "formacion",
+      Referencia_Agroproductiva: "referencia"
+    };
+
+    const COLUMNAS_POR_HOJA = {
+      Estructura_Comunal: ["municipio", "idComuna", "parroquia", "nombreComuna", "cantCC", "jefaSala", "telefonoSala", "direccionSala", "latitud", "longitud"],
+      Formadores_Comunales: ["municipio", "comunaAsociada", "tipoEstructura", "rol", "nombreFormador", "telefonoFormador"],
+      Estructura_UBCh: ["municipio", "comunaAsociada", "nombreCentro", "jefeUBCh", "telefonoUBCh", "observacion"],
+      Productivo_y_Campesino: ["municipio", "comunaTerritorio", "tipoRegistro", "rubro", "nombreVocero", "telefono", "direccionSede"]
+    };
+
     const PARROQUIAS_RIBAS = [
       { nombre: "Juan Vicente Bolívar y Ponte", alias: ["juan vicente bolivar", "la victoria", "bolivar"], coords: [10.2278, -67.3314] },
       { nombre: "Castor Nieves Ríos", alias: ["castor nieves rios", "la mora", "castor nieves"], coords: [10.2445, -67.3125] },
@@ -633,12 +645,10 @@
     let parroquiaMapaSeleccionada = "";
     let datosSheets = {};
     let mapa = null;
-    let capaPuntos = null;
     let chartParroquias = null;
     let chartRubros = null;
     let editandoContexto = null;
 
-    // Logo
     const btnLogo = document.getElementById("btn-cargar-logo");
     const inputLogo = document.getElementById("input-logo");
     const imgLogo = document.getElementById("logo-escuela");
@@ -673,6 +683,10 @@
         .trim();
     }
 
+    function splitCamel(str) {
+      return String(str || "").replace(/([a-z])([A-Z])/g, "$1 $2");
+    }
+
     function esc(v) {
       return String(v ?? "")
         .replace(/&/g, "&amp;")
@@ -684,7 +698,7 @@
     function getCampo(fila, posiblesNombres) {
       if (!fila || typeof fila !== "object") return "";
       for (const [k, v] of Object.entries(fila)) {
-        const kn = norm(k);
+        const kn = norm(splitCamel(k));
         if (posiblesNombres.some((p) => kn.includes(p))) {
           return String(v ?? "").trim();
         }
@@ -692,7 +706,13 @@
       return "";
     }
 
+    function filaTieneDatos(fila) {
+      if (!fila || typeof fila !== "object") return false;
+      return Object.values(fila).some((v) => String(v ?? "").trim() !== "");
+    }
+
     function resolverMunicipio(fila) {
+      if (!filaTieneDatos(fila)) return "";
       const raw = getCampo(fila, ["municipio", "mun"]);
       if (!raw) return "José Félix Ribas";
       const n = norm(raw);
@@ -734,21 +754,6 @@
         }
       }
       return raw || "Sin parroquia";
-    }
-
-    function resolverCoords(nombreUbicacion, idx = 0) {
-      const n = norm(nombreUbicacion);
-      for (const p of PARROQUIAS_RIBAS) {
-        if (norm(p.nombre) === n || p.alias.some((a) => n.includes(a) || a.includes(n))) {
-          return p.coords;
-        }
-      }
-      for (const m of MUNICIPIOS_ARAGUA) {
-        if (norm(m.nombre) === n) {
-          return m.coords;
-        }
-      }
-      return [10.2278 + idx * 0.003, -67.3314 + idx * 0.003];
     }
 
     function poblarSelectorMunicipios() {
@@ -831,7 +836,7 @@
       tbody.innerHTML = MUNICIPIOS_ARAGUA.map((m) => {
         const mNorm = norm(m.nombre);
         const cList = comunasAll.filter((r) => norm(resolverMunicipio(r)) === mNorm);
-        const ccSum = cList.reduce((acc, r) => acc + (parseInt(getCampo(r, ["consejo", "cc"]), 10) || 0), 0);
+        const ccSum = cList.reduce((acc, r) => acc + (parseInt(getCampo(r, ["consejo", "cc", "cant"]), 10) || 0), 0);
         const fCount = formadoresAll.filter((r) => norm(resolverMunicipio(r)) === mNorm).length;
         const uCount = ubchAll.filter((r) => norm(resolverMunicipio(r)) === mNorm).length;
         const pCount = productivosAll.filter((r) => norm(resolverMunicipio(r)) === mNorm).length;
@@ -884,7 +889,7 @@
 
       let totalConsejos = 0;
       comunas.forEach((f) => {
-        const c = parseInt(getCampo(f, ["consejo", "cc"]), 10);
+        const c = parseInt(getCampo(f, ["consejo", "cc", "cant"]), 10);
         if (!Number.isNaN(c)) totalConsejos += c;
       });
 
@@ -909,7 +914,7 @@
         MUNICIPIOS_ARAGUA.forEach((m) => {
           const mNorm = norm(m.nombre);
           const cRows = comunasAll.filter((r) => norm(resolverMunicipio(r)) === mNorm);
-          const ccSum = cRows.reduce((acc, r) => acc + (parseInt(getCampo(r, ["consejo", "cc"]), 10) || 0), 0);
+          const ccSum = cRows.reduce((acc, r) => acc + (parseInt(getCampo(r, ["consejo", "cc", "cant"]), 10) || 0), 0);
           labelsTerritorio.push(m.nombre);
           dataComunas.push(cRows.length);
           dataConsejos.push(ccSum);
@@ -929,7 +934,7 @@
           const pNombre = resolverParroquia(getCampo(f, ["parroquia", "sector"]));
           if (!porParroquia[pNombre]) porParroquia[pNombre] = { comunas: 0, consejos: 0 };
           porParroquia[pNombre].comunas += 1;
-          const cc = parseInt(getCampo(f, ["consejo", "cc"]), 10);
+          const cc = parseInt(getCampo(f, ["consejo", "cc", "cant"]), 10);
           if (!Number.isNaN(cc)) porParroquia[pNombre].consejos += cc;
         });
 
@@ -993,16 +998,19 @@
       actualizarMapaGoogle(parroquiaMapaSeleccionada);
     }
 
-    function getColumnas(filas) {
+    function getColumnas(filas, sheetName = pestanaActiva) {
       if (Array.isArray(filas) && filas.length > 0) {
         return Object.keys(filas[0]);
+      }
+      if (COLUMNAS_POR_HOJA[sheetName]) {
+        return COLUMNAS_POR_HOJA[sheetName];
       }
       return ["Municipio", "Nombre", "Parroquia", "Comuna", "Telefono", "Observacion"];
     }
 
     function formatearCeldaIndividual(colName, valor) {
       const txt = String(valor ?? "").trim();
-      const cn = norm(colName);
+      const cn = norm(splitCamel(colName));
       if (!txt) return "";
       if ((cn.includes("formador") || cn.includes("productivo") || cn.includes("campesino") || cn.includes("vocero")) && (txt.includes(",") || txt.includes("/") || txt.includes(";"))) {
         const partes = txt.split(/[,;/]+/).map((s) => s.trim()).filter(Boolean);
@@ -1026,7 +1034,7 @@
       const filas = (pestanaActiva === "Formacion_EIR" || pestanaActiva === "Referencia_Agroproductiva")
         ? filasBase
         : filtrarListaPorMunicipio(filasBase);
-      const cols = getColumnas(filasBase);
+      const cols = getColumnas(filasBase, pestanaActiva);
 
       const thead = document.getElementById("thead-registros");
       const tbody = document.getElementById("tbody-registros");
@@ -1123,12 +1131,11 @@
       await enviarAccionSheets({ action: "delete", sheet: sheetName, rowNumber: idx + 2, record });
     }
 
-    // Modal Nuevo / Editar
     const modalReg = document.getElementById("modal-registro");
     const formReg = document.getElementById("form-registro");
 
     function abrirModalRegistro(targetSheet, idx = null, filaExistente = null) {
-      const cols = getColumnas(datosSheets[targetSheet] || []);
+      const cols = getColumnas(datosSheets[targetSheet] || [], targetSheet);
       editandoContexto = (idx !== null && filaExistente) ? { sheet: targetSheet, idx } : null;
 
       document.getElementById("titulo-modal-registro").textContent =
@@ -1192,15 +1199,15 @@
     formReg.onsubmit = async (e) => {
       e.preventDefault();
       const targetSheet = formReg.dataset.sheet || "Estructura_Comunal";
-      const cols = getColumnas(datosSheets[targetSheet] || []);
+      const cols = getColumnas(datosSheets[targetSheet] || [], targetSheet);
       const registro = {};
       cols.forEach((c) => {
         const el = document.getElementById("f-" + c);
         registro[c] = el ? el.value.trim() : "";
       });
       const extraMun = document.getElementById("f-Municipio");
-      if (extraMun && !registro.Municipio) {
-        registro.Municipio = extraMun.value;
+      if (extraMun && !registro.Municipio && !registro.municipio) {
+        registro.municipio = extraMun.value;
       }
 
       if (!Array.isArray(datosSheets[targetSheet])) datosSheets[targetSheet] = [];
@@ -1210,10 +1217,18 @@
         modalReg.classList.remove("open");
         actualizarDashboard();
         if (pestanaActiva === editandoContexto.sheet) renderTabla();
+        const mapaTipoEdit = {
+          Estructura_Comunal: "comuna",
+          Formadores_Comunales: "formador",
+          Estructura_UBCh: "ubch",
+          Productivo_y_Campesino: "productivo"
+        };
         await enviarAccionSheets({
           action: "update",
           sheet: editandoContexto.sheet,
+          tipo: mapaTipoEdit[editandoContexto.sheet] || editandoContexto.sheet,
           rowNumber: editandoContexto.idx + 2,
+          ...registro,
           record: registro
         });
         editandoContexto = null;
@@ -1226,12 +1241,13 @@
         await enviarAccionSheets({
           action: "append",
           sheet: targetSheet,
+          tipo: targetSheet,
+          ...registro,
           record: registro
         });
       }
     };
 
-    // Exportar .xlsx
     document.getElementById("btn-exportar-xlsx").onclick = () => {
       if (typeof XLSX === "undefined") return;
       const wb = XLSX.utils.book_new();
@@ -1243,7 +1259,6 @@
       XLSX.writeFile(wb, "Escuela_Agroecologica_Indio_Rangel_Aragua.xlsx");
     };
 
-    // Importar Excel (.xlsx / .csv)
     const inputExcel = document.getElementById("input-excel");
     document.getElementById("btn-importar-excel").onclick = () => inputExcel.click();
 
@@ -1269,7 +1284,7 @@
         if (pestanaActiva === targetSheet) renderTabla();
 
         for (const fila of filasImportadas) {
-          await enviarAccionSheets({ action: "append", sheet: targetSheet, record: fila });
+          await enviarAccionSheets({ action: "append", sheet: targetSheet, tipo: targetSheet, ...fila, record: fila });
         }
         inputExcel.value = "";
         alert(`Se importaron ${filasImportadas.length} registro(s) en ${targetSheet}.`);
@@ -1277,11 +1292,24 @@
       reader.readAsArrayBuffer(file);
     });
 
-    // Carga desde Google Sheets
     function setEstado(texto, ok = false) {
       const pill = document.getElementById("estado-pill");
       pill.textContent = texto;
       pill.style.color = ok ? "#15803d" : "#b91c1c";
+    }
+
+    function extraerFilasDeRespuesta(json, sheetName) {
+      if (!json) return null;
+      const alias = MAPA_CLAVES_SCRIPT[sheetName];
+      if (alias && Array.isArray(json[alias])) return json[alias];
+      if (Array.isArray(json[sheetName])) return json[sheetName];
+      if (json.data && alias && Array.isArray(json.data[alias])) return json.data[alias];
+      if (json.data && Array.isArray(json.data[sheetName])) return json.data[sheetName];
+      if (json.sheets && Array.isArray(json.sheets[sheetName])) return json.sheets[sheetName];
+      if (Array.isArray(json.rows)) return json.rows;
+      if (Array.isArray(json.data)) return json.data;
+      if (Array.isArray(json)) return json;
+      return null;
     }
 
     async function cargarHoja(sheetName, silencioso = false) {
@@ -1292,7 +1320,10 @@
         const json = await res.json();
         if (!json || json.ok === false) throw new Error(json && json.error);
 
-        datosSheets[sheetName] = Array.isArray(json.rows) ? json.rows : [];
+        const filasExtraidas = extraerFilasDeRespuesta(json, sheetName);
+        if (Array.isArray(filasExtraidas)) {
+          datosSheets[sheetName] = filasExtraidas.filter(filaTieneDatos);
+        }
         setEstado("Datos actualizados", true);
         if (pestanaActiva === "Resumen_y_Mapa") actualizarDashboard();
         if (pestanaActiva === sheetName) renderTabla();
@@ -1304,9 +1335,28 @@
 
     async function sincronizarTodo() {
       setEstado("Actualizando...", false);
-      const hojas = PESTANAS.filter((p) => !p.esResumen);
-      await Promise.all(hojas.map((h) => cargarHoja(h.key, true)));
-      setEstado("Datos actualizados", true);
+      try {
+        const resAll = await fetch(`${URL_SHEETS_PUBLICA}?t=${Date.now()}`);
+        const jsonAll = await resAll.json();
+        let cargoConsolidado = false;
+        if (jsonAll && jsonAll.ok !== false) {
+          PESTANAS.filter((p) => !p.esResumen).forEach((h) => {
+            const filas = extraerFilasDeRespuesta(jsonAll, h.key);
+            if (Array.isArray(filas)) {
+              datosSheets[h.key] = filas.filter(filaTieneDatos);
+              cargoConsolidado = true;
+            }
+          });
+        }
+        if (!cargoConsolidado) {
+          const hojas = PESTANAS.filter((p) => !p.esResumen);
+          await Promise.all(hojas.map((h) => cargarHoja(h.key, true)));
+        }
+        setEstado("Datos actualizados", true);
+      } catch (_) {
+        const hojas = PESTANAS.filter((p) => !p.esResumen);
+        await Promise.all(hojas.map((h) => cargarHoja(h.key, true)));
+      }
       actualizarDashboard();
       if (pestanaActiva !== "Resumen_y_Mapa") renderTabla();
     }
